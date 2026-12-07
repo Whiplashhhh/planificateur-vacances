@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { DateTime } from 'luxon';
-import { decrireRegle } from '@pv/verificateur';
+import { decrireRegle } from '@pv/verificateur/decrire';
 import { LIMITES } from '@pv/schemas/saisie';
 import { messageErreur, put } from '../api.ts';
 import { useToast } from '../composants/Toasts.tsx';

@@ -1,6 +1,6 @@
 import type { DateTime } from 'luxon';
-import type { Categorie, Contraintes, Evenement, Planning, Probleme, Regle } from '@pv/schemas';
-import { CATEGORIES_TRAVAIL } from '@pv/schemas';
+import type { Categorie, Contraintes, Evenement, Planning, Probleme, Regle } from '@pv/schemas/types';
+import { CATEGORIES_TRAVAIL } from '@pv/schemas/types';
 import { debutJour, lireInstant, segmenter, type Segment } from './temps.ts';
 
 export interface EvenementLu {

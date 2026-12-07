@@ -124,11 +124,14 @@ export async function construireApp(config: Config, options: { executer?: Execut
   const web = config.WEB_DIST;
   if (web && existsSync(join(web, 'index.html'))) {
     await app.register(fstatic, { root: web, wildcard: false, maxAge: '1h', setHeaders: (res, chemin) => {
-      if (chemin.includes("/assets/")) (res as unknown as { setHeader(k: string, v: string): void }).setHeader('cache-control', 'public, max-age=31536000, immutable');
+      // Fichiers à empreinte (hash dans le nom) : cache long et immuable.
+      if (chemin.includes('/assets/')) res.header('cache-control', 'public, max-age=31536000, immutable');
+      // HTML et service worker : toujours revalidés, pour qu'une mise à jour soit visible tout de suite.
+      if (chemin.endsWith('.html') || chemin.endsWith('sw.js')) res.header('cache-control', 'no-cache');
     } });
     app.setNotFoundHandler((req, rep) => {
       if (req.url.startsWith('/api/')) return rep.status(404).send({ erreur: 'Introuvable.', code: 'INTROUVABLE' });
-      return rep.header('cache-control', 'no-cache').sendFile('index.html');
+      return rep.sendFile('index.html', { cacheControl: false }).header('cache-control', 'no-cache');
     });
   } else {
     app.setNotFoundHandler((_req, rep) => rep.status(404).send({ erreur: 'Introuvable.', code: 'INTROUVABLE' }));

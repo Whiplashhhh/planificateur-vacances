@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test, type Page } from '@playwright/test';
 
-const ADMIN = { identifiant: process.env.ADMIN_USERNAME ?? 'admin', motDePasse: process.env.ADMIN_PASSWORD ?? 'Admin-Local-2026' };
+const ADMIN = { identifiant: process.env.ADMIN_USERNAME || 'admin', motDePasse: process.env.ADMIN_PASSWORD || 'Admin-Local-2026' };
 const CAPTURES = !!process.env.CAPTURES;
 
 async function capture(page: Page, nom: string) {

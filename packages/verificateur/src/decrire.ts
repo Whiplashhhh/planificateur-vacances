@@ -2,8 +2,8 @@
  * Traduit une règle typée en phrase lisible. C'est CE texte qui est affiché à l'utilisateur
  * (et pas un texte rédigé par l'IA) : ce qui est affiché est exactement ce qui est vérifié.
  */
-import type { Categorie, Contraintes, Regle } from '@pv/schemas';
-import { CATEGORIES_TRAVAIL } from '@pv/schemas';
+import type { Categorie, Contraintes, Regle } from '@pv/schemas/types';
+import { CATEGORIES_TRAVAIL } from '@pv/schemas/types';
 import { complementCategorie, libelleCategorie } from './regles.ts';
 import { fmtDuree, fmtHeure, fmtHeureMinutes, fmtIntervalle, fmtJour, fmtJourLong, lireInstant, minutesDe } from './temps.ts';
 

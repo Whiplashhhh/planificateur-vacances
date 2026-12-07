@@ -1,0 +1,9 @@
+
+# Planificateur de vacances (/srv/planificateur-vacances)
+vacances.51-68-44-88.sslip.io {
+	import quiet
+	reverse_proxy 127.0.0.1:8192 {
+		# Progression en direct (SSE) : pas de mise en tampon.
+		flush_interval -1
+	}
+}

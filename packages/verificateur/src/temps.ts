@@ -1,5 +1,5 @@
 import { DateTime } from 'luxon';
-import type { Jour } from '@pv/schemas';
+import type { Jour } from '@pv/schemas/types';
 
 export const ZONE = 'Europe/Paris';
 

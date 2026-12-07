@@ -1,5 +1,5 @@
 /** Saisie de l'utilisateur à l'étape « Envies » (partagée entre le front et l'API). */
-import type { Categorie } from './index.ts';
+import type { Categorie } from './types.ts';
 
 export interface ObjectifPredefini { type: string; label: string; categorie: Categorie; emoji: string; exemple: string }
 export interface ContraintePredefinie { type: string; label: string; emoji: string; avecDates?: boolean }

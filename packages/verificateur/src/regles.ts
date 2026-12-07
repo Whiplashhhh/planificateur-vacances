@@ -3,8 +3,8 @@
  * elle reçoit le contexte (planning lu) et la règle, et renvoie la liste des problèmes.
  */
 import { DateTime } from 'luxon';
-import type { Probleme, RegleDe, TypeRegle, Categorie } from '@pv/schemas';
-import { CATEGORIES_TRAVAIL } from '@pv/schemas';
+import type { Probleme, RegleDe, TypeRegle, Categorie } from '@pv/schemas/types';
+import { CATEGORIES_TRAVAIL } from '@pv/schemas/types';
 import { dansCategories, normaliser, probleme, titre, type Contexte, type EvenementLu } from './contexte.ts';
 import {
   debutJour, fmtDuree, fmtHeure, fmtHeureMinutes, fmtIntervalle, fmtJour, fmtJourLong,
