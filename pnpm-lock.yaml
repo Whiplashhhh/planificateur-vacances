@@ -271,6 +271,18 @@ importers:
         specifier: ^0.27.7
         version: 0.27.7
 
+  apps/runner:
+    dependencies:
+      '@pv/factice':
+        specifier: workspace:*
+        version: link:../../packages/factice
+      '@pv/schemas':
+        specifier: workspace:*
+        version: link:../../packages/schemas
+      '@pv/verificateur':
+        specifier: workspace:*
+        version: link:../../packages/verificateur
+
   packages/factice:
     dependencies:
       '@pv/schemas':

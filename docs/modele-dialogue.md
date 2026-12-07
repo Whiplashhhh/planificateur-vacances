@@ -43,7 +43,7 @@ Tous les appels passent par le skill `planificateur-vacances` et des fichiers JS
 | Génération | `generation` | planning | `demande.json`, `contraintes.json`, leçons, skill | fichier `planning.json` + `sortie-generation` (`ok` / `impossible`) | JSON Schema + **revérification complète** ; jusqu'à 3 relances |
 | Relance | `relance` | planning | (session reprise) rapport d'erreurs dans le prompt | idem génération | idem |
 | Leçon | `lecon` | léger | `demande.json` (champ `retour`), `planning.json` refusé | `sortie-lecon` (`titre`, `probleme`, `regle`, `markdown`) | JSON Schema ; texte d'origine réinjecté s'il manque |
-| Édition du skill | `edition_skill` | léger | `fichier-actuel.md`, `demande.json` | `sortie-edition-skill` (`contenu`, `resume`) | Frontmatter validé à l'enregistrement ; rien n'est enregistré sans validation humaine (diff) |
+| Correction du skill | `edition_skill` | léger | `fichier-actuel.md` (correction existante ou vide), `demande.json` | `sortie-edition-skill` (`contenu`, `resume`) | Seuls `corrections/*.md` sont acceptés ; rien n'est enregistré sans validation humaine (diff) |
 
 ### `demande.json` (extrait réel en mode factice)
 

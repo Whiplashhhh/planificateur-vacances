@@ -142,7 +142,8 @@ export default async function routesAdmin(app: FastifyInstance) {
 
   app.get('/api/admin/skill/export', async (req, rep) => {
     exigerAdmin(req);
-    const fichiers = await skill.fichiersActifs();
+    // Skill principal (dépôt) + corrections actives : de quoi reverser une amélioration dans le dépôt à la main.
+    const fichiers = { ...skill.fichiersPrincipaux(), ...(await skill.correctionsActives()) };
     const zip: Record<string, Uint8Array> = {};
     for (const [nom, contenu] of Object.entries(fichiers)) zip[`planificateur-vacances/${nom}`] = strToU8(contenu);
     try {

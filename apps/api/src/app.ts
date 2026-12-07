@@ -56,7 +56,6 @@ export async function construireApp(config: Config, options: { executer?: Execut
 
   const runner = clientRunner(config.RUNNER_URL, config.RUNNER_TOKEN);
   const skill = new ServiceSkill(db, config.SKILL_DIR);
-  await skill.initialiser();
   const orchestrateur = new Orchestrateur(db, config, options.executer ?? runner.executer, options.nettoyer ?? runner.nettoyer, skill, app.log);
   await orchestrateur.reprendreApresRedemarrage();
   const calendrier = new Calendrier(db, {

@@ -11,7 +11,7 @@ erDiagram
     users ||--o{ feedback_lessons : "écrit"
     users ||--o{ ai_calls : "déclenche"
     users ||--o{ invite_codes : "crée / utilise"
-    users ||--o{ skill_versions : "modifie"
+    users ||--o{ skill_versions : "rédige des corrections"
     plans ||--o{ plan_messages : "historique"
     plans ||--o{ plan_rules_versions : "règles versionnées"
     plans ||--o{ plan_versions : "plannings versionnés"
@@ -103,7 +103,7 @@ erDiagram
     }
     skill_versions {
         int id PK
-        text fichier "SKILL.md ou references/*.md"
+        text fichier "corrections/*.md"
         text contenu
         int auteur_id FK "null = dépôt Git"
         text resume
@@ -148,7 +148,7 @@ erDiagram
 | `plan_rules_versions` | Chaque version de `contraintes.json` (formalisation, modification à la main, assouplissement). On sait toujours quelles règles ont servi à quelle version de planning. |
 | `plan_versions` | Chaque génération : `planning.json`, rapport de vérification **du backend**, statut, id de session Codex (pour `resume`), nombre de relances, cas `impossible`, décision de l'utilisateur. |
 | `feedback_lessons` | Leçons tirées des refus : texte d'origine conservé mot pour mot, Markdown généré, activable/désactivable. **Propres à chaque utilisateur.** |
-| `skill_versions` | Versions de `SKILL.md` et des références : auteur, résumé, date ; une seule version active par fichier. |
+| `skill_versions` | Versions des **fichiers de correction** du skill (`corrections/*.md`) : auteur, résumé, date ; au plus une version active par fichier (aucune si la correction a été retirée). Le skill principal n'est **pas** en base. |
 | `ai_calls` | Journal de chaque exécution de Codex : type, statut, durée, tokens (lus dans `turn.completed`), numéro de relance, code d'erreur. Sert aussi au calcul des quotas (colonne `jour` en heure de Paris). |
 | `settings` | Réglages modifiables depuis l'admin (quotas, concurrence) ; les valeurs par défaut viennent du `.env`. |
 | `cache` | Cache des API publiques (calendrier scolaire, jours fériés), 7 jours. |
@@ -157,9 +157,8 @@ erDiagram
 
 | Donnée | Où | Pourquoi |
 |---|---|---|
-| Code, schémas, vérificateur, **scripts** du skill | Dépôt Git | Revus, testés, versionnés. Les scripts exécutés par Codex ne peuvent changer **que** par Git : les modifier depuis l'appli serait de l'exécution de code arbitraire. |
-| Skill **par défaut** (`SKILL.md`, références) | Dépôt Git → importé en base au premier démarrage | Le dépôt public fournit une base de qualité ; ensuite le skill vit sa vie dans l'appli. |
-| Versions du skill modifiées par les utilisateurs | Base (`skill_versions`) | Modifiables depuis l'interface, historisées avec l'auteur, restaurables en un clic ; jamais poussées sur le dépôt public (l'admin peut exporter le skill actif à la main). |
+| Code, schémas, vérificateur, **skill principal** (`SKILL.md`, références, scripts) | Dépôt Git (et image du runner) | Revus, testés, versionnés. Le skill principal définit le rôle de Codex : le rendre modifiable depuis l'appli permettrait de le détourner, et modifier les scripts serait de l'exécution de code arbitraire (ADR-012). |
+| Corrections du skill | Base (`skill_versions`) | Ajustements partagés, modifiables depuis l'interface, historisés avec l'auteur, restaurables ; jamais poussés sur le dépôt public (l'admin peut exporter skill + corrections à la main). |
 | Plannings, réponses, leçons | Base | Données **personnelles** : elles restent sur le VPS, hors du dépôt public. |
 | Identifiants Codex (`auth.json`) | Fichier dans `/srv/planificateur-vacances/codex-home` (700), monté **uniquement** dans le runner | Codex le rafraîchit lui-même ; ni l'API, ni la base, ni une image Docker n'y ont accès. |
 | Secrets (`SESSION_SECRET`, `RUNNER_TOKEN`, mot de passe admin initial) | `/srv/planificateur-vacances/.env` (600) | Hors du clone du dépôt. |

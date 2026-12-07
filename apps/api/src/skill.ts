@@ -1,10 +1,14 @@
 /**
- * Le skill est commun à tous les comptes et versionné en base. Le dépôt Git fournit la version
- * initiale ; seuls SKILL.md et references/*.md sont modifiables depuis l'appli (jamais les scripts).
+ * Skill de l'IA, en deux couches (ADR-012) :
+ *  - le skill PRINCIPAL (SKILL.md, references/*.md, scripts/) vient uniquement du dépôt Git et n'est
+ *    jamais modifiable depuis l'appli : il définit le rôle de Codex, qui ne doit pas pouvoir être détourné ;
+ *  - les CORRECTIONS (corrections/*.md) sont des fichiers à côté, communs à tous les comptes, créés et
+ *    modifiés depuis l'appli (à la main ou par l'IA), versionnés en base avec leur auteur.
+ * Les leçons, elles, sont propres à chaque utilisateur (table feedback_lessons).
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { NOM_FICHIER_SKILL } from '@pv/schemas/runner';
+import { NOM_CORRECTION } from '@pv/schemas/runner';
 import type { Base } from './db/index.ts';
 import { maintenant } from './db/index.ts';
 
@@ -13,56 +17,46 @@ export function lireSkillDepot(dir: string): Record<string, string> {
   out['SKILL.md'] = readFileSync(join(dir, 'SKILL.md'), 'utf8');
   const refs = join(dir, 'references');
   if (existsSync(refs)) {
-    for (const f of readdirSync(refs).filter((f) => f.endsWith('.md')).sort()) {
-      out[`references/${f}`] = readFileSync(join(refs, f), 'utf8');
-    }
+    for (const f of readdirSync(refs).filter((f) => f.endsWith('.md')).sort()) out[`references/${f}`] = readFileSync(join(refs, f), 'utf8');
   }
   return out;
 }
 
-/** Valide le frontmatter de SKILL.md (name, description). Renvoie un message d'erreur ou null. */
-export function validerFrontmatter(contenu: string): string | null {
-  const m = contenu.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n/);
-  if (!m) return 'Le fichier doit commencer par un frontmatter YAML entre deux lignes « --- ».';
-  const champs = new Map<string, string>();
-  for (const ligne of m[1].split(/\r?\n/)) {
-    const k = ligne.match(/^([a-zA-Z_-]+):\s*(.*)$/);
-    if (k) champs.set(k[1], k[2].trim());
-  }
-  const name = champs.get('name');
-  if (!name) return 'Le frontmatter doit contenir « name ».';
-  if (name !== 'planificateur-vacances') return '« name » doit rester « planificateur-vacances ».';
-  const description = champs.get('description');
-  if (!description || description.length < 20) return 'Le frontmatter doit contenir une « description » d\'au moins 20 caractères.';
-  if (description.length > 1024) return 'La « description » ne doit pas dépasser 1024 caractères.';
-  const inconnus = [...champs.keys()].filter((k) => !['name', 'description', 'license', 'metadata', 'allowed-tools'].includes(k));
-  if (inconnus.length) return `Champs de frontmatter non reconnus : ${inconnus.join(', ')}.`;
+/** Une correction est un petit fichier Markdown qui commence par un titre. */
+export function validerCorrection(contenu: string): string | null {
+  if (!/^#\s+\S/.test(contenu.trimStart())) return 'Une correction commence par un titre (ligne « # Titre »).';
+  if (contenu.trim().length < 20) return 'Cette correction est un peu courte : décris le comportement attendu.';
   return null;
 }
 
+export function slugCorrection(titre: string): string {
+  const slug = titre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50);
+  return `corrections/${slug || 'correction'}.md`;
+}
+
 export class ServiceSkill {
-  constructor(private db: Base, private dirDepot: string) {}
+  private principal: Record<string, string>;
 
-  /** Au démarrage : importe les fichiers du dépôt qui n'ont encore aucune version en base. */
-  async initialiser(): Promise<void> {
-    const depot = lireSkillDepot(this.dirDepot);
-    for (const [fichier, contenu] of Object.entries(depot)) {
-      const existe = await this.db.selectFrom('skill_versions').select('id').where('fichier', '=', fichier).executeTakeFirst();
-      if (!existe) {
-        await this.db
-          .insertInto('skill_versions')
-          .values({ fichier, contenu, auteur_id: null, resume: 'Version initiale (dépôt Git)', cree_le: maintenant(), active: 1 })
-          .execute();
-      }
-    }
+  constructor(private db: Base, dirDepot: string) {
+    this.principal = lireSkillDepot(dirDepot);
   }
 
-  async fichiersActifs(): Promise<Record<string, string>> {
-    const lignes = await this.db.selectFrom('skill_versions').select(['fichier', 'contenu']).where('active', '=', 1).orderBy('fichier').execute();
-    return Object.fromEntries(lignes.map((l) => [l.fichier, l.contenu]));
+  static estCorrection(fichier: string): boolean {
+    return NOM_CORRECTION.test(fichier);
   }
 
-  async liste() {
+  /** Skill principal en lecture seule (pour l'affichage). */
+  fichiersPrincipaux(): Record<string, string> {
+    return this.principal;
+  }
+
+  /** Corrections actives, envoyées au runner. */
+  async correctionsActives(): Promise<Record<string, string>> {
+    const l = await this.db.selectFrom('skill_versions').select(['fichier', 'contenu']).where('active', '=', 1).orderBy('fichier').execute();
+    return Object.fromEntries(l.filter((x) => ServiceSkill.estCorrection(x.fichier)).map((x) => [x.fichier, x.contenu]));
+  }
+
+  async listeCorrections() {
     return this.db
       .selectFrom('skill_versions')
       .leftJoin('users', 'users.id', 'skill_versions.auteur_id')
@@ -87,12 +81,12 @@ export class ServiceSkill {
     return this.db.selectFrom('skill_versions').selectAll().where('fichier', '=', fichier).where('active', '=', 1).executeTakeFirst();
   }
 
-  static fichierModifiable(fichier: string): boolean {
-    return NOM_FICHIER_SKILL.test(fichier);
+  async existe(fichier: string): Promise<boolean> {
+    return !!(await this.db.selectFrom('skill_versions').select('id').where('fichier', '=', fichier).executeTakeFirst());
   }
 
   async enregistrer(fichier: string, contenu: string, auteurId: number, resume: string): Promise<number> {
-    if (!ServiceSkill.fichierModifiable(fichier)) throw new Error('Fichier non modifiable');
+    if (!ServiceSkill.estCorrection(fichier)) throw new Error('Seules les corrections sont modifiables');
     return this.db.transaction().execute(async (trx) => {
       await trx.updateTable('skill_versions').set({ active: 0 }).where('fichier', '=', fichier).execute();
       const r = await trx
@@ -104,9 +98,19 @@ export class ServiceSkill {
     });
   }
 
+  /** Retire une correction (l'historique est conservé, on peut la restaurer). */
+  async retirer(fichier: string, auteurId: number): Promise<void> {
+    const actif = await this.actif(fichier);
+    if (!actif) return;
+    await this.db.transaction().execute(async (trx) => {
+      await trx.updateTable('skill_versions').set({ active: 0 }).where('fichier', '=', fichier).execute();
+      await trx.insertInto('skill_versions').values({ fichier, contenu: actif.contenu, auteur_id: auteurId, resume: 'Correction retirée', cree_le: maintenant(), active: 0 }).execute();
+    });
+  }
+
   async restaurer(versionId: number, auteurId: number): Promise<number> {
     const v = await this.db.selectFrom('skill_versions').selectAll().where('id', '=', versionId).executeTakeFirst();
-    if (!v) throw new Error('Version introuvable');
+    if (!v || !ServiceSkill.estCorrection(v.fichier)) throw new Error('Version introuvable');
     return this.enregistrer(v.fichier, v.contenu, auteurId, `Restauration de la version du ${v.cree_le.slice(0, 10)}`);
   }
 }

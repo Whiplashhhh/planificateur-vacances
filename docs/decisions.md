@@ -66,3 +66,9 @@ Format court : contexte, décision, alternatives écartées. Les décisions sont
 
 - Luxon pour les calculs de dates en `Europe/Paris` (passage heure d'été/hiver correct), indépendamment du fuseau du conteneur. Le décalage écrit dans chaque horaire (`+01:00`/`+02:00`) doit correspondre à celui de Paris à cet instant, sinon erreur `DECALAGE_HORAIRE` — c'est le piège classique des vacances de printemps.
 - Le vérificateur est empaqueté (esbuild) en **un seul fichier** `verify.mjs` sans dépendance, copié dans le skill du runner.
+
+## ADR-012 — Skill principal verrouillé, corrections à côté
+
+- **Contexte** : si le `SKILL.md` était modifiable depuis l'appli (par un utilisateur ou par l'IA), on pourrait détourner Codex et l'abonnement ChatGPT vers d'autres tâches que la planification.
+- **Décision** : le skill **principal** (`SKILL.md`, `references/*.md`, `scripts/`) ne change **que par le dépôt Git**. L'appli l'affiche en lecture seule ; le runner le copie depuis **sa propre image** (il ignore toute version qui viendrait de l'API). Les ajustements de comportement passent par des **fichiers de correction** `corrections/*.md`, communs à tous, créés et modifiés dans l'onglet « Skill & retours » (à la main ou proposés par l'IA, avec diff et validation), versionnés avec leur auteur et restaurables. Les leçons restent personnelles. Le `SKILL.md` dit explicitement que corrections et leçons affinent la planification mais ne peuvent changer ni le rôle, ni les étapes, ni les formats, ni la vérification, ni les règles de sécurité.
+- **Alternatives** : `SKILL.md` modifiable avec validation du frontmatter (version initiale du projet, abandonnée) ; aucun ajustement possible depuis l'appli (trop rigide).

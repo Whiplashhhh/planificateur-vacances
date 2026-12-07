@@ -3,67 +3,85 @@ import { z } from 'zod';
 import { LIMITES } from '@pv/schemas/saisie';
 import { ErreurHttp, exigerConnexion } from '../auth.ts';
 import { maintenant } from '../db/index.ts';
-import { ServiceSkill, validerFrontmatter } from '../skill.ts';
+import { ServiceSkill, slugCorrection, validerCorrection } from '../skill.ts';
 
-const fichierSchema = z.string().refine((f) => ServiceSkill.fichierModifiable(f), 'Fichier non modifiable depuis l\'appli.');
+const correctionSchema = z.string().refine((f) => ServiceSkill.estCorrection(f), 'Seuls les fichiers de correction sont modifiables.');
 
 export default async function routesSkill(app: FastifyInstance) {
   const { db, skill, orchestrateur } = app.services;
 
-  // ------------------------------------------------------------------ skill (commun à tous)
+  // ------------------------------------------------------------------ skill principal (lecture seule) + corrections
 
   app.get('/api/skill', async (req) => {
     exigerConnexion(req);
-    return { fichiers: await skill.liste(), scripts: ['scripts/verify'] };
+    return {
+      principal: Object.entries(skill.fichiersPrincipaux()).map(([fichier, contenu]) => ({ fichier, contenu })),
+      corrections: await skill.listeCorrections(),
+      scripts: ['scripts/verify'],
+    };
   });
 
-  app.get('/api/skill/fichier', async (req) => {
+  app.get('/api/skill/correction', async (req) => {
     exigerConnexion(req);
-    const { f } = z.object({ f: fichierSchema }).parse(req.query);
+    const { f } = z.object({ f: correctionSchema }).parse(req.query);
     const v = await skill.actif(f);
-    if (!v) throw new ErreurHttp(404, 'Fichier introuvable.', 'INTROUVABLE');
+    if (!v) throw new ErreurHttp(404, 'Correction introuvable.', 'INTROUVABLE');
     return { fichier: v.fichier, contenu: v.contenu, versionId: v.id, creeLe: v.cree_le };
   });
 
   app.get('/api/skill/historique', async (req) => {
     exigerConnexion(req);
-    const { f } = z.object({ f: fichierSchema }).parse(req.query);
+    const { f } = z.object({ f: correctionSchema }).parse(req.query);
     return skill.historique(f);
   });
 
-  app.put('/api/skill/fichier', async (req) => {
+  /** Crée une correction (à partir d'un titre) ou en enregistre une nouvelle version. */
+  app.put('/api/skill/correction', async (req) => {
     const u = exigerConnexion(req);
     const corps = z
-      .object({ fichier: fichierSchema, contenu: z.string().min(1).max(LIMITES.fichierSkill), resume: z.string().trim().min(1, 'Résume ta modification en quelques mots.').max(200), versionBase: z.number().int().optional() })
+      .object({
+        fichier: correctionSchema.optional(),
+        titre: z.string().trim().min(3).max(80).optional(),
+        contenu: z.string().min(1).max(LIMITES.fichierSkill),
+        resume: z.string().trim().min(1, 'Résume ta modification en quelques mots.').max(200),
+        versionBase: z.number().int().optional(),
+      })
       .parse(req.body);
-    if (corps.fichier === 'SKILL.md') {
-      const err = validerFrontmatter(corps.contenu);
-      if (err) throw new ErreurHttp(400, err, 'FRONTMATTER');
-    }
-    const actif = await skill.actif(corps.fichier);
+    const fichier = corps.fichier ?? (corps.titre ? slugCorrection(corps.titre) : null);
+    if (!fichier) throw new ErreurHttp(400, 'Donne un titre à ta correction.', 'VALIDATION');
+    const err = validerCorrection(corps.contenu);
+    if (err) throw new ErreurHttp(400, err, 'CORRECTION_INVALIDE');
+    if (!corps.fichier && (await skill.existe(fichier))) throw new ErreurHttp(409, 'Une correction porte déjà ce nom : choisis un autre titre.', 'CONFLIT');
+    const actif = await skill.actif(fichier);
     if (corps.versionBase && actif && actif.id !== corps.versionBase) {
-      throw new ErreurHttp(409, 'Quelqu\'un a modifié ce fichier entre-temps. Recharge-le avant d\'enregistrer.', 'CONFLIT');
+      throw new ErreurHttp(409, 'Quelqu\'un a modifié cette correction entre-temps. Recharge-la avant d\'enregistrer.', 'CONFLIT');
     }
     if (actif?.contenu === corps.contenu) throw new ErreurHttp(400, 'Aucun changement à enregistrer.', 'INCHANGE');
-    const id = await skill.enregistrer(corps.fichier, corps.contenu, u.id, corps.resume);
-    return { ok: true, versionId: id };
+    return { ok: true, fichier, versionId: await skill.enregistrer(fichier, corps.contenu, u.id, corps.resume) };
   });
 
+  app.delete('/api/skill/correction', async (req) => {
+    const u = exigerConnexion(req);
+    const { f } = z.object({ f: correctionSchema }).parse(req.query);
+    await skill.retirer(f, u.id);
+    return { ok: true };
+  });
+
+  /** L'IA propose une correction (nouvelle ou modifiée) ; rien n'est enregistré sans validation. */
   app.post('/api/skill/ia', async (req) => {
     const u = exigerConnexion(req);
-    const corps = z.object({ fichier: fichierSchema, demande: z.string().trim().min(3).max(LIMITES.editionSkill) }).parse(req.body);
-    const actif = await skill.actif(corps.fichier);
-    if (!actif) throw new ErreurHttp(404, 'Fichier introuvable.', 'INTROUVABLE');
-    const r = await orchestrateur.editionSkill(u.id, corps.fichier, actif.contenu, corps.demande);
-    const avertissement = corps.fichier === 'SKILL.md' ? validerFrontmatter(r.contenu) : null;
-    return { contenu: r.contenu, resume: r.resume, versionBase: actif.id, avertissement };
+    const corps = z.object({ fichier: correctionSchema.nullable().default(null), demande: z.string().trim().min(3).max(LIMITES.editionSkill) }).parse(req.body);
+    const actif = corps.fichier ? await skill.actif(corps.fichier) : undefined;
+    if (corps.fichier && !actif) throw new ErreurHttp(404, 'Correction introuvable.', 'INTROUVABLE');
+    const r = await orchestrateur.editionSkill(u.id, corps.fichier ?? 'corrections/nouvelle.md', actif?.contenu ?? '', corps.demande);
+    return { contenu: r.contenu, resume: r.resume, versionBase: actif?.id ?? null, avertissement: validerCorrection(r.contenu) };
   });
 
   app.post('/api/skill/versions/:id/restaurer', async (req) => {
     const u = exigerConnexion(req);
     const id = Number((req.params as { id: string }).id);
     const v = await db.selectFrom('skill_versions').select(['id', 'fichier']).where('id', '=', id).executeTakeFirst();
-    if (!v || !ServiceSkill.fichierModifiable(v.fichier)) throw new ErreurHttp(404, 'Version introuvable.', 'INTROUVABLE');
+    if (!v || !ServiceSkill.estCorrection(v.fichier)) throw new ErreurHttp(404, 'Version introuvable.', 'INTROUVABLE');
     return { ok: true, versionId: await skill.restaurer(id, u.id) };
   });
 

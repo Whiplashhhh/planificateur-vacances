@@ -12,8 +12,11 @@ export interface RequeteExecution {
   modele: string;
   effort: string;
   prompt: string;
-  /** Fichiers du skill (SKILL.md, references/*.md) — les scripts sont ajoutés par le runner lui-même. */
-  skill: Record<string, string>;
+  /**
+   * Fichiers de correction partagés (corrections/*.md), seule partie du skill modifiable depuis l'appli.
+   * SKILL.md, les références et les scripts viennent de l'image du runner (dépôt Git), jamais de l'API.
+   */
+  corrections: Record<string, string>;
   /** Leçons actives de l'utilisateur : nom de fichier → Markdown. */
   lecons: Record<string, string>;
   /** Fichiers d'entrée à la racine du dossier : demande.json, contraintes.json… */
@@ -55,5 +58,6 @@ export type MessageRunner = { t: 'evenement'; e: Record<string, unknown> } | Fin
 
 /** Noms de fichiers autorisés dans un dossier de travail. */
 export const NOMS_ENTREES = ['demande.json', 'contraintes.json', 'planning.json', 'rapport.json', 'fichier-actuel.md'] as const;
-export const NOM_FICHIER_SKILL = /^(SKILL\.md|references\/[a-z0-9][a-z0-9-]{0,60}\.md)$/;
+/** Fichiers modifiables depuis l'appli : uniquement les corrections. */
+export const NOM_CORRECTION = /^corrections\/[a-z0-9][a-z0-9-]{0,60}\.md$/;
 export const NOM_LECON = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;

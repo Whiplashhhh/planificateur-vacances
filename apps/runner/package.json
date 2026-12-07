@@ -1,0 +1,15 @@
+{
+  "name": "@pv/runner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Exécute Codex CLI dans un dossier de travail isolé (API interne, jamais publiée).",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run"
+  },
+  "dependencies": { "@pv/schemas": "workspace:*", "@pv/factice": "workspace:*", "@pv/verificateur": "workspace:*" }
+}

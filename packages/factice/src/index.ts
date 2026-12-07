@@ -239,7 +239,10 @@ export async function executerFactice(req: RequeteExecution, emettre: Emettre, o
     case 'edition_skill': {
       const actuel = req.entrees['fichier-actuel.md'] ?? '';
       const { demande: dem } = JSON.parse(req.entrees['demande.json'] ?? '{}') as { demande?: string };
-      return termine({ sortie: { contenu: `${actuel.trimEnd()}\n\n## Ajout demandé\n\n${dem ?? ''}\n`, resume: `Ajout d'une section : ${(dem ?? '').slice(0, 80)}` } });
+      const contenu = actuel.trim()
+        ? `${actuel.trimEnd()}\n\n## Ajout demandé\n\n${dem ?? ''}\n`
+        : `# ${(dem ?? 'Correction').slice(0, 60)}\n\nQuand tu planifies, tiens compte de ceci : ${dem ?? ''}\n`;
+      return termine({ sortie: { contenu, resume: `${actuel.trim() ? 'Ajout' : 'Nouvelle correction'} : ${(dem ?? '').slice(0, 80)}` } });
     }
   }
 }

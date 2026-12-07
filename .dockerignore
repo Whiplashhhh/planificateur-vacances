@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+**/test-results
+**/playwright-report
+**/screenshots
+.git
+.env*
+data
+jobs
+codex-home
+backups
+*.db
+*.sqlite*

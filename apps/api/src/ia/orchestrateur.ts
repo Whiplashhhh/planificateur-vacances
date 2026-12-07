@@ -194,7 +194,7 @@ export class Orchestrateur {
       modele,
       effort: leger ? this.config.CODEX_EFFORT_LEGER : this.config.CODEX_EFFORT_PLANNING,
       prompt: ctx.prompt,
-      skill: ctx.reprendreSession ? {} : await this.skill.fichiersActifs(),
+      corrections: ctx.reprendreSession ? {} : await this.skill.correctionsActives(),
       lecons: ctx.lecons && !ctx.reprendreSession ? await this.leconsActives(ctx.userId) : {},
       entrees: ctx.entrees,
       schemaSortie: ctx.schema,
