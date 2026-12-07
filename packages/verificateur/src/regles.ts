@@ -20,6 +20,15 @@ const LIBELLES: Record<Categorie, string> = {
 };
 export const libelleCategorie = (c: Categorie) => LIBELLES[c] ?? c;
 
+const COMPLEMENTS: Record<Categorie, string> = {
+  revision: 'de révisions', projet: 'de projet', stage: 'de stage', famille: 'en famille', amis: 'entre amis',
+  shopping: 'de shopping', sport: 'de sport', repos: 'de repos', voyage: 'de voyage', administratif: 'de démarches',
+  job: 'de job', loisir: 'de loisirs', repas: 'de repas', autre: '« autre »',
+};
+/** « de révisions », « entre amis », « en famille »… */
+export const complementCategorie = (c: Categorie) => COMPLEMENTS[c] ?? `« ${c} »`;
+const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 // ------------------------------------------------------------------ periode
 const periode: V<'periode'> = (ctx, r) =>
   ctx.evenements
@@ -74,13 +83,13 @@ const fenetreCategorie: V<'fenetre_categorie'> = (ctx, r) => {
     if (e.fixeDeclare || e.ev.category !== categorie) continue;
     if (horsFenetre(e, d, f)) {
       out.push(probleme(r, 'HORS_FENETRE_CATEGORIE',
-        `${titre(e)} (${fmtIntervalle(e.debut, e.fin)}) : le ${libelleCategorie(categorie)} doit se faire entre ${fmtHeureMinutes(d)} et ${fmtHeureMinutes(f)}.`,
+        `${titre(e)} (${fmtIntervalle(e.debut, e.fin)}) : ${maj(libelleCategorie(categorie))} uniquement entre ${fmtHeureMinutes(d)} et ${fmtHeureMinutes(f)}. Déplace-le dans cette plage.`,
         [e.ev.id]));
     }
     const interdit = e.segments.find((s) => joursInterdits?.includes(s.jourSemaine));
     if (interdit) {
       out.push(probleme(r, 'JOUR_INTERDIT',
-        `${titre(e)} tombe un ${interdit.jourSemaine} (${fmtJour(interdit.jour)}) : pas de ${libelleCategorie(categorie)} le ${interdit.jourSemaine}. Choisis un autre jour.`,
+        `${titre(e)} tombe un ${interdit.jourSemaine} (${fmtJour(interdit.jour)}) : rien ${complementCategorie(categorie)} le ${interdit.jourSemaine}. Choisis un autre jour.`,
         [e.ev.id]));
     }
   }
@@ -95,12 +104,12 @@ const dureeBloc: V<'duree_bloc'> = (ctx, r) => {
     if (e.fixeDeclare || e.ev.category !== categorie) continue;
     if (min !== undefined && e.duree < min) {
       out.push(probleme(r, 'BLOC_TROP_COURT',
-        `${titre(e)} dure ${fmtDuree(e.duree)} (${fmtIntervalle(e.debut, e.fin)}) : un bloc de ${libelleCategorie(categorie)} doit durer au moins ${fmtDuree(min)}.`,
+        `${titre(e)} dure ${fmtDuree(e.duree)} (${fmtIntervalle(e.debut, e.fin)}) : un bloc ${complementCategorie(categorie)} doit durer au moins ${fmtDuree(min)}.`,
         [e.ev.id]));
     }
     if (max !== undefined && e.duree > max) {
       out.push(probleme(r, 'BLOC_TROP_LONG',
-        `${titre(e)} dure ${fmtDuree(e.duree)} (${fmtIntervalle(e.debut, e.fin)}) : un bloc de ${libelleCategorie(categorie)} ne doit pas dépasser ${fmtDuree(max)}. Coupe-le en deux avec une pause.`,
+        `${titre(e)} dure ${fmtDuree(e.duree)} (${fmtIntervalle(e.debut, e.fin)}) : un bloc ${complementCategorie(categorie)} ne doit pas dépasser ${fmtDuree(max)}. Coupe-le en deux avec une pause.`,
         [e.ev.id]));
     }
   }

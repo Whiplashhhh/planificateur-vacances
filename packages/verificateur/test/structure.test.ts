@@ -97,7 +97,7 @@ describe('description lisible des règles', () => {
     [regle('fenetre_journaliere', { debut: '08:00', fin: '22:00', categories: ['revision'] }), 'Révisions uniquement entre 08h et 22h'],
     [regle('fenetre_categorie', { categorie: 'shopping', debut: '10:00', fin: '19:00', joursInterdits: ['dimanche'] }), 'Shopping entre 10h et 19h, jamais le dimanche'],
     [regle('duree_bloc', { categorie: 'revision', min: 45, max: 180 }), 'Chaque bloc de révisions dure entre 45 min et 3 h'],
-    [regle('duree_bloc', { categorie: 'amis', min: 120 }), 'Chaque bloc de amis dure au moins 2 h'],
+    [regle('duree_bloc', { categorie: 'amis', min: 120 }), 'Chaque bloc entre amis dure au moins 2 h'],
     [regle('duree_bloc', { categorie: 'sport', max: 90 }), 'Chaque bloc de sport dure au plus 1 h 30'],
     [regle('jours_feries', { travailAutorise: false }), 'Pas de révisions, projet, stage / alternance, job et démarches les jours fériés (25/12, 01/01)'],
     [regle('jours_feries', { travailAutorise: true }), 'Travail autorisé les jours fériés (25/12, 01/01)'],

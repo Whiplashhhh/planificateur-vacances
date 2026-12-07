@@ -1,0 +1,14 @@
+#!/bin/sh
+# Vérificateur officiel du Planificateur de vacances.
+# Usage : scripts/verify --planning planning.json --contraintes contraintes.json
+#         scripts/verify --contraintes contraintes.json
+# Il appelle le vérificateur partagé (packages/verificateur), installé en lecture seule
+# dans le conteneur runner (/opt/pv/verify.mjs). En local, on retombe sur le build du dépôt.
+ICI=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+for candidat in "${PV_VERIFY:-}" /opt/pv/verify.mjs "$ICI/../../../packages/verificateur/dist/verify.mjs"; do
+  if [ -n "$candidat" ] && [ -f "$candidat" ]; then
+    exec node "$candidat" "$@"
+  fi
+done
+echo '{"ok":false,"errors":[{"ruleId":"structure","code":"VERIFICATEUR_ABSENT","message":"Vérificateur introuvable.","eventIds":[]}]}'
+exit 2

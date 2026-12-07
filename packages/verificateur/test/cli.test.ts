@@ -45,3 +45,18 @@ describe('CLI verify', () => {
     expect(run('--help').status).toBe(0);
   });
 });
+
+describe('exemples de référence (docs et skill)', () => {
+  it('planning.exemple.json respecte contraintes.exemple.json', () => {
+    const ex = join(racine, '..', 'schemas', 'exemples');
+    const r = spawnSync('node', [bin, '--planning', join(ex, 'planning.exemple.json'), '--contraintes', join(ex, 'contraintes.exemple.json')], { encoding: 'utf8' });
+    expect(JSON.parse(r.stdout).errors).toEqual([]);
+    expect(r.status).toBe(0);
+  });
+  it('le script du skill appelle bien le vérificateur', () => {
+    const ex = join(racine, '..', 'schemas', 'exemples');
+    const script = join(racine, '..', '..', 'skill', 'planificateur-vacances', 'scripts', 'verify');
+    const r = spawnSync(script, ['--planning', join(ex, 'planning.exemple.json'), '--contraintes', join(ex, 'contraintes.exemple.json')], { encoding: 'utf8' });
+    expect(r.status).toBe(0);
+  });
+});

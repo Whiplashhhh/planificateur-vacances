@@ -4,7 +4,7 @@
  */
 import type { Categorie, Contraintes, Regle } from '@pv/schemas';
 import { CATEGORIES_TRAVAIL } from '@pv/schemas';
-import { libelleCategorie } from './regles.ts';
+import { complementCategorie, libelleCategorie } from './regles.ts';
 import { fmtDuree, fmtHeure, fmtHeureMinutes, fmtIntervalle, fmtJour, fmtJourLong, lireInstant, minutesDe } from './temps.ts';
 
 const h = (hhmm: string) => fmtHeureMinutes(minutesDe(hhmm)).replace(/h00$/, 'h');
@@ -45,10 +45,10 @@ export function decrireRegle(regle: Regle, contraintes?: Pick<Contraintes, 'goal
     }
     case 'duree_bloc': {
       const p = regle.params;
-      const c = libelleCategorie(p.categorie);
-      if (p.min !== undefined && p.max !== undefined) return `Chaque bloc de ${c} dure entre ${fmtDuree(p.min)} et ${fmtDuree(p.max)}`;
-      if (p.min !== undefined) return `Chaque bloc de ${c} dure au moins ${fmtDuree(p.min)}`;
-      return `Chaque bloc de ${c} dure au plus ${fmtDuree(p.max!)}`;
+      const c = complementCategorie(p.categorie);
+      if (p.min !== undefined && p.max !== undefined) return `Chaque bloc ${c} dure entre ${fmtDuree(p.min)} et ${fmtDuree(p.max)}`;
+      if (p.min !== undefined) return `Chaque bloc ${c} dure au moins ${fmtDuree(p.min)}`;
+      return `Chaque bloc ${c} dure au plus ${fmtDuree(p.max!)}`;
     }
     case 'jours_feries': {
       const jours = contraintes?.joursFeries.length ? ` (${contraintes.joursFeries.map((j) => fmtJour(j.date)).join(', ')})` : '';

@@ -1,6 +1,6 @@
 import type { Contraintes, Couverture, Planning, Probleme, Rapport, Regle } from '@pv/schemas';
 import { validerContraintes, validerParams, validerPlanning } from '@pv/schemas';
-import { construireContexte, probleme, type Contexte } from './contexte.ts';
+import { construireContexte, normaliser, probleme, type Contexte } from './contexte.ts';
 import { VERIFICATEURS, correspondFixe, libelleCategorie } from './regles.ts';
 import { decalageCorrect, fmtDuree, fmtJourLong, lireInstant } from './temps.ts';
 
@@ -59,7 +59,7 @@ function verifierStructure(planning: Planning, contraintes: Contraintes): { erre
   const goals = new Set(contraintes.goals.map((g) => g.id));
   const fixesDeclares = contraintes.regles
     .filter((r) => r.type === 'evenement_fixe')
-    .map((r) => ({ debut: lireInstant(r.params.start), fin: lireInstant(r.params.end) }));
+    .map((r) => ({ titre: normaliser(r.params.titre), debut: lireInstant(r.params.start), fin: lireInstant(r.params.end) }));
   const fixes = new Set<string>();
   for (const ev of planning.events) {
     if (ids.has(ev.id)) erreurs.push(probleme(STRUCTURE, 'ID_DUPLIQUE', `Deux événements portent l'identifiant « ${ev.id} ». Chaque id doit être unique.`, [ev.id]));
@@ -86,8 +86,10 @@ function verifierStructure(planning: Planning, contraintes: Contraintes): { erre
     }
     if (ev.fixed) {
       const declare = fixesDeclares.some((f) => f.debut && f.fin && +f.debut === +debut && +f.fin === +fin);
+      // Un fixe déclaré mais déplacé est signalé par la règle evenement_fixe (EVENEMENT_FIXE_MODIFIE).
+      const fixeDeplace = fixesDeclares.some((f) => f.titre && normaliser(ev.title).includes(f.titre));
       if (declare) fixes.add(ev.id);
-      else erreurs.push(probleme(STRUCTURE, 'FIXE_NON_DECLARE',
+      else if (!fixeDeplace) erreurs.push(probleme(STRUCTURE, 'FIXE_NON_DECLARE',
         `« ${ev.title} » est marqué "fixed": true sans correspondre à un événement fixe des règles. Seuls les événements imposés par l'utilisateur sont fixes : mets "fixed": false.`, [ev.id]));
     }
   }
