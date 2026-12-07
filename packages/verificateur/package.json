@@ -1,0 +1,27 @@
+{
+  "name": "@pv/verificateur",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Vérificateur déterministe de plannings de vacances (module pur + CLI).",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "verify": "./bin/verify.mjs"
+  },
+  "scripts": {
+    "build": "esbuild src/cli.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/verify.mjs --banner:js=\"#!/usr/bin/env node\" && chmod +x dist/verify.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --coverage.enabled --coverage.include=src --coverage.exclude=src/cli.ts --coverage.thresholds.lines=95 --coverage.thresholds.branches=85",
+    "lint": "eslint src test"
+  },
+  "dependencies": {
+    "@pv/schemas": "workspace:*",
+    "luxon": "^3.5.0"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.4.2",
+    "@vitest/coverage-v8": "*"
+  }
+}

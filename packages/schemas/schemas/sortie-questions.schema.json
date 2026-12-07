@@ -1,0 +1,48 @@
+{
+  "title": "Sortie de l'étape questions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ready",
+    "intro",
+    "questions"
+  ],
+  "properties": {
+    "ready": {
+      "type": "boolean"
+    },
+    "intro": {
+      "type": "string"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "texte",
+          "raison",
+          "suggestions"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "texte": {
+            "type": "string"
+          },
+          "raison": {
+            "type": "string"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

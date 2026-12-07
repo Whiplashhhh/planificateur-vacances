@@ -1,0 +1,816 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://planificateur-vacances/schemas/contraintes.schema.json",
+  "title": "contraintes.json",
+  "description": "Les règles typées (ensemble fermé) qu'un planning doit respecter.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "timezone",
+    "period",
+    "joursFeries",
+    "goals",
+    "regles",
+    "nonVerifiable"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "timezone": {
+      "const": "Europe/Paris"
+    },
+    "period": {
+      "$ref": "planning.schema.json#/$defs/periode"
+    },
+    "joursFeries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "nom"
+        ],
+        "properties": {
+          "date": {
+            "$ref": "planning.schema.json#/$defs/date"
+          },
+          "nom": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "goals": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "category"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "category": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          }
+        }
+      }
+    },
+    "regles": {
+      "type": "array",
+      "maxItems": 80,
+      "items": {
+        "$ref": "#/$defs/regle"
+      }
+    },
+    "nonVerifiable": {
+      "type": "array",
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "texte"
+        ],
+        "properties": {
+          "texte": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "regle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "params",
+        "severity",
+        "source",
+        "label"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_.-]{1,64}$"
+        },
+        "type": {
+          "enum": [
+            "periode",
+            "pas_de_chevauchement",
+            "fenetre_journaliere",
+            "fenetre_categorie",
+            "duree_bloc",
+            "jours_feries",
+            "volume_objectif",
+            "max_par_jour",
+            "echeance",
+            "evenement_fixe",
+            "indisponibilite",
+            "pause_apres_travail",
+            "repas_proteges",
+            "jours_off",
+            "trajet_entre_lieux"
+          ]
+        },
+        "params": {
+          "type": "object"
+        },
+        "severity": {
+          "enum": [
+            "bloquant",
+            "conseil"
+          ]
+        },
+        "source": {
+          "enum": [
+            "defaut",
+            "utilisateur",
+            "retour"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "maxLength": 200
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "periode"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_periode"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pas_de_chevauchement"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_pas_de_chevauchement"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fenetre_journaliere"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_fenetre_journaliere"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "fenetre_categorie"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_fenetre_categorie"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "duree_bloc"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_duree_bloc"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "jours_feries"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_jours_feries"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "volume_objectif"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_volume_objectif"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "max_par_jour"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_max_par_jour"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "echeance"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_echeance"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "evenement_fixe"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_evenement_fixe"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "indisponibilite"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_indisponibilite"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "pause_apres_travail"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_pause_apres_travail"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "repas_proteges"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_repas_proteges"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "jours_off"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_jours_off"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "trajet_entre_lieux"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "params": {
+                "$ref": "#/$defs/params_trajet_entre_lieux"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "params_periode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {}
+    },
+    "params_pas_de_chevauchement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {}
+    },
+    "params_fenetre_journaliere": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "debut",
+        "fin"
+      ],
+      "properties": {
+        "debut": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+        },
+        "fin": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        },
+        "saufCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_fenetre_categorie": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categorie",
+        "debut",
+        "fin"
+      ],
+      "properties": {
+        "categorie": {
+          "$ref": "planning.schema.json#/$defs/categorie"
+        },
+        "debut": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+        },
+        "fin": {
+          "type": "string",
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+        },
+        "joursInterdits": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "lundi",
+              "mardi",
+              "mercredi",
+              "jeudi",
+              "vendredi",
+              "samedi",
+              "dimanche"
+            ]
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_duree_bloc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categorie"
+      ],
+      "properties": {
+        "categorie": {
+          "$ref": "planning.schema.json#/$defs/categorie"
+        },
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "min"
+          ]
+        },
+        {
+          "required": [
+            "max"
+          ]
+        }
+      ]
+    },
+    "params_jours_feries": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "travailAutorise"
+      ],
+      "properties": {
+        "travailAutorise": {
+          "type": "boolean"
+        },
+        "categoriesTravail": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_volume_objectif": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goalId"
+      ],
+      "properties": {
+        "goalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "totalMinutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20000
+        },
+        "occurrences": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "totalMinutes"
+          ]
+        },
+        {
+          "required": [
+            "occurrences"
+          ]
+        }
+      ]
+    },
+    "params_max_par_jour": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "categories",
+        "minutes"
+      ],
+      "properties": {
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1440
+        }
+      }
+    },
+    "params_echeance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "goalId",
+        "avant"
+      ],
+      "properties": {
+        "goalId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avant": {
+          "$ref": "planning.schema.json#/$defs/instant"
+        }
+      }
+    },
+    "params_evenement_fixe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "titre",
+        "start",
+        "end"
+      ],
+      "properties": {
+        "titre": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "start": {
+          "$ref": "planning.schema.json#/$defs/instant"
+        },
+        "end": {
+          "$ref": "planning.schema.json#/$defs/instant"
+        },
+        "categorie": {
+          "$ref": "planning.schema.json#/$defs/categorie"
+        },
+        "lieu": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 120
+        }
+      }
+    },
+    "params_indisponibilite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "$ref": "planning.schema.json#/$defs/instant"
+        },
+        "end": {
+          "$ref": "planning.schema.json#/$defs/instant"
+        },
+        "motif": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "saufCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_pause_apres_travail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "maxContinuMinutes",
+        "pauseMinutes"
+      ],
+      "properties": {
+        "maxContinuMinutes": {
+          "type": "integer",
+          "minimum": 15,
+          "maximum": 720
+        },
+        "pauseMinutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 240
+        },
+        "categories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_repas_proteges": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creneaux"
+      ],
+      "properties": {
+        "creneaux": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+              },
+              {
+                "type": "string",
+                "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "saufCategories": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        },
+        "minutesLibres": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 180
+        }
+      }
+    },
+    "params_jours_off": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minParSemaine"
+      ],
+      "properties": {
+        "minParSemaine": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "categoriesTravail": {
+          "type": "array",
+          "items": {
+            "$ref": "planning.schema.json#/$defs/categorie"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "params_trajet_entre_lieux": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minutes"
+      ],
+      "properties": {
+        "minutes": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 240
+        }
+      }
+    }
+  }
+}

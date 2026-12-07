@@ -1,0 +1,17 @@
+{
+  "title": "Sortie de l'édition du skill par l'IA",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contenu",
+    "resume"
+  ],
+  "properties": {
+    "contenu": {
+      "type": "string"
+    },
+    "resume": {
+      "type": "string"
+    }
+  }
+}

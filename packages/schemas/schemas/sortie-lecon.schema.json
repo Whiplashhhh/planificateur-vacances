@@ -1,0 +1,25 @@
+{
+  "title": "Sortie de la transformation d'un retour en leçon",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "titre",
+    "probleme",
+    "regle",
+    "markdown"
+  ],
+  "properties": {
+    "titre": {
+      "type": "string"
+    },
+    "probleme": {
+      "type": "string"
+    },
+    "regle": {
+      "type": "string"
+    },
+    "markdown": {
+      "type": "string"
+    }
+  }
+}

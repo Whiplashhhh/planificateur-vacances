@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "timezone": "Europe/Paris",
+  "period": { "start": "2026-12-19", "end": "2027-01-03" },
+  "joursFeries": [
+    { "date": "2026-12-25", "nom": "Jour de Noël" },
+    { "date": "2027-01-01", "nom": "1er janvier" }
+  ],
+  "goals": [
+    { "id": "goal-revisions", "label": "Révisions", "category": "revision" },
+    { "id": "goal-cadeaux", "label": "Acheter les cadeaux", "category": "shopping" },
+    { "id": "goal-amis", "label": "Voir les amis", "category": "amis" },
+    { "id": "goal-sport", "label": "Sport", "category": "sport" },
+    { "id": "goal-famille", "label": "Réveillon en famille", "category": "famille" }
+  ],
+  "regles": [
+    { "id": "r-01", "type": "periode", "params": {}, "severity": "bloquant", "source": "defaut", "label": "Dans les vacances" },
+    { "id": "r-02", "type": "pas_de_chevauchement", "params": {}, "severity": "bloquant", "source": "defaut", "label": "Pas de chevauchement" },
+    { "id": "r-03", "type": "fenetre_journaliere", "params": { "debut": "09:00", "fin": "23:00" }, "severity": "bloquant", "source": "utilisateur", "label": "Pas avant 9h" },
+    { "id": "r-04", "type": "fenetre_categorie", "params": { "categorie": "revision", "debut": "08:00", "fin": "22:00" }, "severity": "bloquant", "source": "defaut", "label": "Révisions en journée" },
+    { "id": "r-05", "type": "fenetre_categorie", "params": { "categorie": "shopping", "debut": "10:00", "fin": "19:00", "joursInterdits": ["dimanche"] }, "severity": "bloquant", "source": "defaut", "label": "Heures d'ouverture" },
+    { "id": "r-06", "type": "duree_bloc", "params": { "categorie": "revision", "min": 45, "max": 180 }, "severity": "bloquant", "source": "defaut", "label": "Blocs de révision" },
+    { "id": "r-07", "type": "duree_bloc", "params": { "categorie": "shopping", "min": 90 }, "severity": "bloquant", "source": "defaut", "label": "Shopping d'au moins 1h30" },
+    { "id": "r-08", "type": "duree_bloc", "params": { "categorie": "amis", "min": 120 }, "severity": "bloquant", "source": "defaut", "label": "Sorties d'au moins 2h" },
+    { "id": "r-09", "type": "jours_feries", "params": { "travailAutorise": false, "categoriesTravail": ["revision", "projet", "stage", "job"] }, "severity": "bloquant", "source": "utilisateur", "label": "Pas de travail les jours fériés" },
+    { "id": "r-10", "type": "volume_objectif", "params": { "goalId": "goal-revisions", "totalMinutes": 1200 }, "severity": "bloquant", "source": "utilisateur", "label": "20h de révisions" },
+    { "id": "r-11", "type": "max_par_jour", "params": { "categories": ["revision", "projet"], "minutes": 240 }, "severity": "bloquant", "source": "utilisateur", "label": "Max 4h par jour" },
+    { "id": "r-12", "type": "echeance", "params": { "goalId": "goal-cadeaux", "avant": "2026-12-23T19:00:00+01:00" }, "severity": "bloquant", "source": "utilisateur", "label": "Cadeaux avant le 23" },
+    { "id": "r-13", "type": "volume_objectif", "params": { "goalId": "goal-cadeaux", "occurrences": 1 }, "severity": "bloquant", "source": "utilisateur", "label": "Une session cadeaux" },
+    { "id": "r-14", "type": "evenement_fixe", "params": { "titre": "Réveillon chez mes parents", "start": "2026-12-24T19:00:00+01:00", "end": "2026-12-24T23:30:00+01:00", "categorie": "famille", "lieu": "Chez mes parents" }, "severity": "bloquant", "source": "utilisateur", "label": "Réveillon" },
+    { "id": "r-15", "type": "volume_objectif", "params": { "goalId": "goal-amis", "occurrences": 2 }, "severity": "bloquant", "source": "utilisateur", "label": "Voir les amis 2 fois" },
+    { "id": "r-16", "type": "volume_objectif", "params": { "goalId": "goal-sport", "occurrences": 3 }, "severity": "bloquant", "source": "utilisateur", "label": "3 séances de sport" },
+    { "id": "r-17", "type": "pause_apres_travail", "params": { "maxContinuMinutes": 120, "pauseMinutes": 15 }, "severity": "bloquant", "source": "defaut", "label": "Pauses" },
+    { "id": "r-18", "type": "repas_proteges", "params": { "creneaux": [["12:00", "13:30"], ["19:00", "20:30"]], "saufCategories": ["famille", "amis", "repas", "voyage"], "minutesLibres": 45 }, "severity": "bloquant", "source": "utilisateur", "label": "Repas protégés" },
+    { "id": "r-19", "type": "jours_off", "params": { "minParSemaine": 1 }, "severity": "bloquant", "source": "utilisateur", "label": "Une journée off par semaine" },
+    { "id": "r-20", "type": "indisponibilite", "params": { "start": "2026-12-26T00:00:00+01:00", "end": "2026-12-27T00:00:00+01:00", "motif": "lendemain de Noël chez les grands-parents" }, "severity": "bloquant", "source": "utilisateur", "label": "Absent le 26" },
+    { "id": "r-21", "type": "trajet_entre_lieux", "params": { "minutes": 30 }, "severity": "conseil", "source": "defaut", "label": "Temps de trajet" }
+  ],
+  "nonVerifiable": [
+    { "texte": "Plutôt réviser les maths le matin, quand je suis frais." }
+  ]
+}

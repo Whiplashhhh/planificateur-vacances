@@ -1,0 +1,27 @@
+{
+  "title": "Sortie de l'étape formalisation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statut",
+    "resume",
+    "hypotheses"
+  ],
+  "properties": {
+    "statut": {
+      "enum": [
+        "ok",
+        "echec"
+      ]
+    },
+    "resume": {
+      "type": "string"
+    },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

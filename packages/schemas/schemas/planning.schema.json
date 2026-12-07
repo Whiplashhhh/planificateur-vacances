@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://planificateur-vacances/schemas/planning.schema.json",
+  "title": "planning.json",
+  "description": "Un planning de vacances : la liste des événements proposés.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "timezone", "period", "events", "assumptions", "summary"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "timezone": { "const": "Europe/Paris" },
+    "period": { "$ref": "#/$defs/periode" },
+    "events": { "type": "array", "maxItems": 400, "items": { "$ref": "#/$defs/evenement" } },
+    "assumptions": { "type": "array", "maxItems": 30, "items": { "type": "string", "maxLength": 400 } },
+    "summary": { "type": "string", "maxLength": 1000 }
+  },
+  "$defs": {
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+    "instant": {
+      "type": "string",
+      "description": "Date-heure ISO 8601 avec décalage explicite, ex. 2026-12-21T09:30:00+01:00",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2})?(\\.\\d+)?([+-]\\d{2}:\\d{2}|Z)$"
+    },
+    "periode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["start", "end"],
+      "properties": { "start": { "$ref": "#/$defs/date" }, "end": { "$ref": "#/$defs/date" } }
+    },
+    "categorie": {
+      "enum": ["revision", "projet", "stage", "famille", "amis", "shopping", "sport", "repos", "voyage", "administratif", "job", "loisir", "repas", "autre"]
+    },
+    "evenement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "category", "start", "end"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,64}$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "$ref": "#/$defs/categorie" },
+        "goalId": { "type": ["string", "null"], "maxLength": 64 },
+        "start": { "$ref": "#/$defs/instant" },
+        "end": { "$ref": "#/$defs/instant" },
+        "location": { "type": ["string", "null"], "maxLength": 120 },
+        "fixed": { "type": "boolean" },
+        "notes": { "type": ["string", "null"], "maxLength": 500 }
+      }
+    }
+  }
+}

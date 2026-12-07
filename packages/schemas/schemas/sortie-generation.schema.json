@@ -1,0 +1,74 @@
+{
+  "title": "Sortie de l'étape génération",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statut",
+    "resume",
+    "explication",
+    "assouplissements"
+  ],
+  "properties": {
+    "statut": {
+      "enum": [
+        "ok",
+        "impossible"
+      ]
+    },
+    "resume": {
+      "type": "string"
+    },
+    "explication": {
+      "type": "string"
+    },
+    "assouplissements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "description",
+          "operations"
+        ],
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "op",
+                "ruleId",
+                "paramsJson"
+              ],
+              "properties": {
+                "op": {
+                  "enum": [
+                    "modifier",
+                    "supprimer"
+                  ]
+                },
+                "ruleId": {
+                  "type": "string"
+                },
+                "paramsJson": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://planificateur-vacances/schemas/rapport.schema.json",
+  "title": "Rapport de vérification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ok",
+    "checkedRules",
+    "errors",
+    "warnings",
+    "coverage"
+  ],
+  "properties": {
+    "ok": {
+      "type": "boolean"
+    },
+    "checkedRules": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "code",
+          "message",
+          "eventIds"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "eventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ruleId",
+          "code",
+          "message",
+          "eventIds"
+        ],
+        "properties": {
+          "ruleId": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "eventIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "goalId",
+          "label",
+          "planned",
+          "target",
+          "unit",
+          "echeance",
+          "ok"
+        ],
+        "properties": {
+          "goalId": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "planned": {
+            "type": "number"
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "unit": {
+            "enum": [
+              "minutes",
+              "occurrences"
+            ]
+          },
+          "echeance": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
