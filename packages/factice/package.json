@@ -1,0 +1,11 @@
+{
+  "name": "@pv/factice",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Faux Codex (CODEX_FAKE=1) : réponses réalistes pour développer et tester sans consommer de quota.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc --noEmit", "lint": "eslint src" },
+  "dependencies": { "@pv/schemas": "workspace:*", "@pv/verificateur": "workspace:*", "luxon": "^3.5.0" },
+  "devDependencies": { "@types/luxon": "^3.4.2" }
+}

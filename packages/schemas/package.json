@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./schemas/*": "./schemas/*"
+    "./schemas/*": "./schemas/*",
+    "./runner": "./src/runner.ts",
+    "./saisie": "./src/saisie.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

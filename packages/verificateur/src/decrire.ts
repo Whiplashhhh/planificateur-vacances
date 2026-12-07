@@ -7,7 +7,7 @@ import { CATEGORIES_TRAVAIL } from '@pv/schemas';
 import { complementCategorie, libelleCategorie } from './regles.ts';
 import { fmtDuree, fmtHeure, fmtHeureMinutes, fmtIntervalle, fmtJour, fmtJourLong, lireInstant, minutesDe } from './temps.ts';
 
-const h = (hhmm: string) => fmtHeureMinutes(minutesDe(hhmm)).replace(/h00$/, 'h');
+const h = (hhmm: string) => fmtHeureMinutes(minutesDe(hhmm)).replace(/h00$/, 'h').replace(/^0(?=\d)/, '');
 
 function liste(items: string[]): string {
   if (items.length <= 1) return items.join('');

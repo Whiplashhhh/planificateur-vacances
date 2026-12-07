@@ -91,10 +91,10 @@ describe('description lisible des règles', () => {
   const cas: [ReturnType<typeof regle>, string][] = [
     [regle('periode', {}), 'Tout se passe entre le samedi 19/12 et le dimanche 03/01'],
     [regle('pas_de_chevauchement', {}), 'Jamais deux activités en même temps'],
-    [regle('fenetre_journaliere', { debut: '09:00', fin: '22:00' }), 'Rien avant 09h ni après 22h'],
+    [regle('fenetre_journaliere', { debut: '09:00', fin: '22:00' }), 'Rien avant 9h ni après 22h'],
     [regle('fenetre_journaliere', { debut: '00:00', fin: '22:30' }), 'Rien après 22h30'],
-    [regle('fenetre_journaliere', { debut: '09:00', fin: '24:00' }), 'Rien avant 09h'],
-    [regle('fenetre_journaliere', { debut: '08:00', fin: '22:00', categories: ['revision'] }), 'Révisions uniquement entre 08h et 22h'],
+    [regle('fenetre_journaliere', { debut: '09:00', fin: '24:00' }), 'Rien avant 9h'],
+    [regle('fenetre_journaliere', { debut: '08:00', fin: '22:00', categories: ['revision'] }), 'Révisions uniquement entre 8h et 22h'],
     [regle('fenetre_categorie', { categorie: 'shopping', debut: '10:00', fin: '19:00', joursInterdits: ['dimanche'] }), 'Shopping entre 10h et 19h, jamais le dimanche'],
     [regle('duree_bloc', { categorie: 'revision', min: 45, max: 180 }), 'Chaque bloc de révisions dure entre 45 min et 3 h'],
     [regle('duree_bloc', { categorie: 'amis', min: 120 }), 'Chaque bloc entre amis dure au moins 2 h'],

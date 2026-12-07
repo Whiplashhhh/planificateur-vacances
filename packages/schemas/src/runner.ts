@@ -1,0 +1,59 @@
+/** Protocole interne entre l'API (conteneur app) et le runner (conteneur Codex). */
+
+export type TypeAppel = 'questions' | 'formalisation' | 'generation' | 'relance' | 'lecon' | 'edition_skill';
+export type SchemaSortie = 'questions' | 'formalisation' | 'generation' | 'lecon' | 'edition_skill';
+
+export interface RequeteExecution {
+  /** Identifiant unique de l'exécution (journal). */
+  id: string;
+  /** Dossier de travail ; réutilisé tel quel pour une relance (codex exec resume). */
+  espace: string;
+  type: TypeAppel;
+  modele: string;
+  effort: string;
+  prompt: string;
+  /** Fichiers du skill (SKILL.md, references/*.md) — les scripts sont ajoutés par le runner lui-même. */
+  skill: Record<string, string>;
+  /** Leçons actives de l'utilisateur : nom de fichier → Markdown. */
+  lecons: Record<string, string>;
+  /** Fichiers d'entrée à la racine du dossier : demande.json, contraintes.json… */
+  entrees: Record<string, string>;
+  schemaSortie: SchemaSortie;
+  /** Fichiers à renvoyer à la fin (ex. planning.json). */
+  recuperer: string[];
+  reprendreSession: string | null;
+  timeoutMs: number;
+}
+
+export interface Usage {
+  entree: number;
+  cache: number;
+  sortie: number;
+  raisonnement: number;
+}
+
+export type CodeErreurRunner =
+  | 'TIMEOUT'
+  | 'LIMITE_ABONNEMENT'
+  | 'SORTIE_ABSENTE'
+  | 'CODEX_ECHEC'
+  | 'REQUETE_INVALIDE'
+  | 'NON_AUTHENTIFIE';
+
+export interface FinExecution {
+  t: 'fin';
+  ok: boolean;
+  sortie: unknown | null;
+  fichiers: Record<string, string | null>;
+  sessionId: string | null;
+  usage: Usage;
+  erreur: { code: CodeErreurRunner; message: string } | null;
+  dureeMs: number;
+}
+
+export type MessageRunner = { t: 'evenement'; e: Record<string, unknown> } | FinExecution;
+
+/** Noms de fichiers autorisés dans un dossier de travail. */
+export const NOMS_ENTREES = ['demande.json', 'contraintes.json', 'planning.json', 'rapport.json', 'fichier-actuel.md'] as const;
+export const NOM_FICHIER_SKILL = /^(SKILL\.md|references\/[a-z0-9][a-z0-9-]{0,60}\.md)$/;
+export const NOM_LECON = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;
