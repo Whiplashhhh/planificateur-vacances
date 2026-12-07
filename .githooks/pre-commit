@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Hook anti-secrets : bloque le commit si gitleaks détecte un secret dans les fichiers indexés.
+set -euo pipefail
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "⚠️  gitleaks introuvable : installe-le (https://github.com/gitleaks/gitleaks) avant de committer." >&2
+  exit 1
+fi
+gitleaks git --staged --redact --no-banner --config .gitleaks.toml || {
+  echo "❌ Secret potentiel détecté : commit bloqué. Retire-le avant de recommencer." >&2
+  exit 1
+}

@@ -1,0 +1,68 @@
+# Décisions d'architecture (ADR)
+
+Format court : contexte, décision, alternatives écartées. Les décisions sont prises sans attendre de validation quand elles sont réversibles ; elles sont listées ici pour être discutables.
+
+---
+
+## ADR-001 — TypeScript de bout en bout, monorepo pnpm
+
+- **Contexte** : le vérificateur et les JSON Schemas doivent être partagés entre le front (affichage des règles), l'API (revérification) et le runner (script du skill).
+- **Décision** : monorepo pnpm (`apps/web`, `apps/api`, `apps/runner`, `packages/schemas`, `packages/verificateur`, `skill/`, `docs/`), TypeScript strict partout, Node 24 LTS.
+- **Alternatives** : Python (FastAPI) pour l'API → deux langages, vérificateur dupliqué ; Nx/Turborepo → outillage inutile pour 5 paquets.
+
+## ADR-002 — API : Fastify + Kysely + better-sqlite3
+
+- **Contexte** : 4 utilisateurs, VPS partagé, sauvegardes simples.
+- **Décision** : Fastify 5 (rapide, validation intégrée, SSE simple), SQLite en mode WAL via `better-sqlite3`, **Kysely** comme query builder typé avec son `Migrator` (migrations en TypeScript, versionnées dans le dépôt, appliquées au démarrage).
+- **Alternatives** : Prisma (moteur lourd en RAM), Drizzle (bien, mais génération de migrations par un outil externe), PostgreSQL (surdimensionné, sauvegarde plus lourde).
+
+## ADR-003 — Front : React + Vite, CSS maison, FullCalendar
+
+- **Décision** : React 19 + Vite + React Router ; CSS écrit à la main avec des variables (thème clair/sombre suivant le système), pas de framework CSS lourd.
+- **Calendrier : FullCalendar 6** (paquets `core`, `daygrid`, `timegrid`, `list`, `interaction`, tous sous **licence MIT**). Raisons : vues semaine/jour/mois/liste prêtes, très mûr (10+ ans), localisation française, glisser-déposer et redimensionnement inclus (bonus §2.6), accessible au clavier. Seules les vues « premium » (resource/timeline) sont sous licence commerciale, et on ne les utilise pas.
+- **Alternatives** : Schedule-X (plus jeune, certaines fonctions payantes), react-big-calendar (moins soigné visuellement), calendrier maison (trop long).
+
+## ADR-004 — Isolation de Codex dans un conteneur `runner`
+
+- **Contexte** : le texte libre des utilisateurs finit dans les prompts ⇒ injection possible.
+- **Décision** : conteneur `runner` séparé (Codex CLI + Node + vérificateur), non root, `cap_drop: ALL`, `no-new-privileges`, système de fichiers racine en **lecture seule**, `tmpfs` pour `/tmp`, limites CPU/RAM, timeouts. Il ne voit que `jobs/` et `codex-home/`. Il expose une petite API HTTP sur un réseau Docker **interne** (`internal: true`) partagé uniquement avec `app` ; il a un second réseau pour sortir vers OpenAI. Aucun port publié.
+- L'API appelle le runner par HTTP et reçoit un flux NDJSON (événements Codex puis résultat). Une file d'attente simple vit dans l'API (SQLite + mémoire) : c'est plus simple qu'un broker et suffisant pour 2 exécutions simultanées.
+- **Alternatives** : Codex dans le conteneur `app` (inacceptable : accès à la base et au `.env`) ; file Redis (un service de plus pour rien).
+
+## ADR-005 — Fichiers plutôt que gros JSON dans la réponse finale
+
+- **Contexte** : `--output-schema` impose un schéma « strict » (toutes les propriétés requises, pas de propriétés libres) mal adapté à des paramètres de règles polymorphes.
+- **Décision** : pour la formalisation et la génération, Codex **écrit des fichiers** (`contraintes.json`, `planning.json`) qu'il valide lui-même avec `scripts/verify`, et renvoie un **petit message final structuré** (statut, résumé, assouplissements). Le runner renvoie le contenu des fichiers ; l'API les valide par JSON Schema puis les revérifie. Pour les appels légers (questions, leçon, édition du skill), la sortie structurée suffit.
+- **Alternatives** : tout dans le message final (schémas strict-compatibles très verbeux, paramètres encodés en chaînes JSON).
+
+## ADR-006 — Modèles Codex par défaut
+
+- Modèles listés avec l'abonnement (`codex debug models`, 7/12/2026) : `gpt-6.2-sol` (rapide, « go-to »), `gpt-6.2-astra` (le plus capable), `gpt-6-luna` (rapide et économique), etc.
+- **Décision** : `CODEX_MODEL_LEGER=gpt-6.2-sol` avec effort `low` (questions, leçons, édition du skill) ; `CODEX_MODEL_PLANNING=gpt-6.2-sol` avec effort `medium` (formalisation, génération). Astra est possible via `.env` mais consomme davantage le quota de l'abonnement, ce qui compte avec 50 exécutions par jour.
+- Codex est lancé avec `-c approval_policy="never"` (sinon `codex exec` rejette toute demande d'approbation) et `--ignore-user-config`.
+
+## ADR-007 — Calendrier scolaire : règle de conversion des dates
+
+- Le jeu de données `fr-en-calendrier-scolaire` donne `start_date` = minuit (heure de Paris) du **premier jour de vacances** (le samedi) et `end_date` = minuit du **jour de reprise**. Exemple Noël 2026 zone B : `2026-12-18T23:00:00+00:00` → samedi 19/12 ; `2027-01-03T23:00:00+00:00` → lundi 04/01 (reprise).
+- **Décision** : premier jour = date locale Paris de `start_date` ; dernier jour inclus = date locale Paris de `end_date` − 1 jour. Si `start_date` tombe un vendredi (certaines années l'heure est « après les cours »), on décale au samedi. Testé unitairement.
+- Les réponses sont mises en cache 7 jours en base ; un fichier de secours embarqué (`apps/api/src/calendrier/secours.json`) couvre 2025-2026 et 2026-2027 pour les trois zones.
+- La zone B est la valeur par défaut (académie de Lille). On déduplique les académies d'une même zone (mêmes dates) et on ignore les « ponts » (Ascension).
+
+## ADR-008 — Authentification
+
+- argon2id (`@node-rs/argon2`, binaires précompilés, pas de compilation native), sessions opaques en base (jeton aléatoire de 256 bits, seul son hachage SHA-256 est stocké), cookie `HttpOnly; Secure; SameSite=Lax`, jeton CSRF « double submit » vérifié sur toute requête non-GET. Codes d'invitation : 20 caractères aléatoires lisibles, stockés hachés (SHA-256, suffisant pour une valeur à haute entropie).
+
+## ADR-009 — Domaine
+
+- Pas de nom de domaine dédié ; les autres applis du VPS utilisent `<nom>.51-68-44-88.sslip.io` (DNS « magique » pointant vers l'IP du VPS), avec certificat Let's Encrypt via le Caddy partagé.
+- **Décision** : `https://vacances.51-68-44-88.sslip.io`. Changer de domaine plus tard = modifier `APP_URL` et le bloc Caddy.
+
+## ADR-010 — Emplacement des données et du code déployé
+
+- Données hors du dépôt : `/srv/planificateur-vacances/{.env,data,jobs,codex-home,backups}`. Le clone de déploiement vit dans `/srv/planificateur-vacances/src`.
+- La base, les leçons et les versions du skill modifiées vivent **en base** (données personnelles, jamais dans Git). Le skill par défaut vit dans le dépôt et sert de version initiale.
+
+## ADR-011 — Vérificateur sans dépendance au fuseau du système
+
+- Luxon pour les calculs de dates en `Europe/Paris` (passage heure d'été/hiver correct), indépendamment du fuseau du conteneur. Le décalage écrit dans chaque horaire (`+01:00`/`+02:00`) doit correspondre à celui de Paris à cet instant, sinon erreur `DECALAGE_HORAIRE` — c'est le piège classique des vacances de printemps.
+- Le vérificateur est empaqueté (esbuild) en **un seul fichier** `verify.mjs` sans dépendance, copié dans le skill du runner.

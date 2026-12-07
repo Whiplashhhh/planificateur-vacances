@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Avant chaque push : scan de tout l'historique.
+set -euo pipefail
+gitleaks git --redact --no-banner --config .gitleaks.toml || {
+  echo "❌ gitleaks a détecté un secret dans l'historique : push annulé." >&2
+  exit 1
+}

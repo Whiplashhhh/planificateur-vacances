@@ -1,0 +1,38 @@
+# --- Secrets et données : ne JAMAIS committer ---
+.env
+.env.*
+!.env.example
+auth.json
+codex-home/
+data/
+jobs/
+backups/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite*
+*.pem
+*.key
+
+# --- Dépendances et builds ---
+node_modules/
+dist/
+build/
+.vite/
+*.tsbuildinfo
+coverage/
+
+# --- Tests, rapports, captures ---
+test-results/
+playwright-report/
+blob-report/
+screenshots/
+apps/web/e2e/.auth/
+.cache/
+
+# --- Divers ---
+.DS_Store
+*.log
+.idea/
+.vscode/

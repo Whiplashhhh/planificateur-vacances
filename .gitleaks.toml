@@ -1,0 +1,12 @@
+title = "planificateur-vacances"
+[extend]
+useDefault = true
+
+[[rules]]
+id = "codex-auth-json"
+description = "Fichier auth.json de Codex (jetons ChatGPT)"
+regex = '''"(refresh_token|access_token|id_token)"\s*:\s*"[^"]{20,}"'''
+
+[allowlist]
+description = "Fixtures de test factices"
+paths = ['''apps/runner/fixtures/.*''']

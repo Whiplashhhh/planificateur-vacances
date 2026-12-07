@@ -1,0 +1,14 @@
+{
+  "name": "planificateur-vacances",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.26.0",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "pnpm -r --filter ./packages/** run build && pnpm -r --filter ./apps/** run build",
+    "typecheck": "pnpm -r run typecheck",
+    "lint": "pnpm -r run lint",
+    "test": "pnpm -r run test",
+    "secrets:scan": "gitleaks git --redact --no-banner --config .gitleaks.toml"
+  }
+}
