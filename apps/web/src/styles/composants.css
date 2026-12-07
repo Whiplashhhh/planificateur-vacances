@@ -1,0 +1,193 @@
+/* ---------------------------------------------------------------- en-tête */
+.entete {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--fond) 86%, transparent);
+  backdrop-filter: saturate(1.4) blur(10px);
+  border-bottom: 1px solid var(--bord);
+}
+.entete .conteneur { display: flex; align-items: center; gap: 18px; height: 62px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 750; color: var(--texte); text-decoration: none; letter-spacing: -0.02em; white-space: nowrap; }
+.logo svg { width: 30px; height: 30px; }
+.nav { display: flex; gap: 4px; }
+.nav a {
+  color: var(--texte-2); text-decoration: none; font-weight: 550; padding: 7px 12px; border-radius: 9px;
+  transition: background var(--anim), color var(--anim);
+}
+.nav a:hover { background: var(--fond-2); color: var(--texte); }
+.nav a[aria-current='page'] { background: var(--primaire-doux); color: var(--primaire); }
+.quota-pastille {
+  font-size: 0.82rem; color: var(--texte-2); background: var(--surface); border: 1px solid var(--bord);
+  padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+}
+.quota-pastille.bas { color: var(--alerte); border-color: color-mix(in srgb, var(--alerte) 40%, var(--bord)); }
+.menu-utilisateur { position: relative; }
+.menu-utilisateur > button {
+  display: flex; align-items: center; gap: 8px; background: none; border: 1px solid transparent; padding: 4px 8px 4px 4px;
+  border-radius: 999px; cursor: pointer;
+}
+.menu-utilisateur > button:hover { background: var(--fond-2); }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 0.9rem;
+  background: linear-gradient(135deg, var(--primaire), var(--accent)); color: #fff;
+}
+.menu-deroulant {
+  position: absolute; right: 0; top: calc(100% + 6px); min-width: 210px; background: var(--surface); border: 1px solid var(--bord);
+  border-radius: var(--rayon-s); box-shadow: var(--ombre-3); padding: 6px; animation: apparition 140ms ease-out; z-index: 30;
+}
+.menu-deroulant button, .menu-deroulant a {
+  display: block; width: 100%; text-align: left; padding: 9px 12px; border-radius: 8px; background: none; border: 0; cursor: pointer;
+  color: var(--texte); text-decoration: none;
+}
+.menu-deroulant button:hover, .menu-deroulant a:hover { background: var(--fond-2); }
+.menu-deroulant .separateur { height: 1px; background: var(--bord); margin: 6px 0; }
+.nav-mobile { display: none; }
+@media (max-width: 760px) {
+  .entete .conteneur { gap: 10px; height: 56px; }
+  .nav, .entete .quota-pastille { display: none; }
+  .logo span { display: none; }
+  .nav-mobile {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0; z-index: 25; background: var(--surface);
+    border-top: 1px solid var(--bord); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+  }
+  .nav-mobile a { flex: 1; text-align: center; color: var(--texte-3); text-decoration: none; font-size: 0.75rem; padding: 6px 4px; border-radius: 10px; }
+  .nav-mobile a span { display: block; font-size: 1.25rem; line-height: 1.2; }
+  .nav-mobile a[aria-current='page'] { color: var(--primaire); background: var(--primaire-doux); }
+  .page { padding-bottom: 110px; }
+}
+@media (max-width: 640px) {
+  .etapes { gap: 4px; }
+  .etapes li { min-width: 0; }
+  .etapes li:not(.courante) .nom .libelle { display: none; }
+  .etapes li.courante { flex: 2.2; }
+}
+
+/* ---------------------------------------------------------------- boutons */
+.btn {
+  --b-fond: var(--surface); --b-texte: var(--texte); --b-bord: var(--bord-fort);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 8px 16px; border-radius: 11px; border: 1px solid var(--b-bord);
+  background: var(--b-fond); color: var(--b-texte); font-weight: 600; cursor: pointer; text-decoration: none;
+  transition: transform var(--anim), background var(--anim), box-shadow var(--anim), border-color var(--anim);
+  white-space: nowrap; user-select: none;
+}
+.btn:hover:not(:disabled) { border-color: var(--texte-3); box-shadow: var(--ombre-1); }
+.btn:active:not(:disabled) { transform: translateY(1px) scale(0.99); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primaire { --b-fond: var(--primaire); --b-texte: var(--sur-primaire); --b-bord: var(--primaire); }
+.btn-primaire:hover:not(:disabled) { --b-fond: var(--primaire-fort); border-color: var(--primaire-fort); box-shadow: 0 6px 16px color-mix(in srgb, var(--primaire) 30%, transparent); }
+.btn-succes { --b-fond: var(--succes); --b-texte: #fff; --b-bord: var(--succes); }
+@media (prefers-color-scheme: dark) { .btn-succes { --b-texte: #0c1f15; } }
+.btn-fantome { --b-fond: transparent; --b-bord: transparent; color: var(--texte-2); }
+.btn-fantome:hover:not(:disabled) { background: var(--fond-2); box-shadow: none; border-color: transparent; }
+.btn-danger { --b-texte: var(--danger); }
+.btn-danger:hover:not(:disabled) { background: var(--danger-doux); border-color: var(--danger); }
+.btn-grand { min-height: 52px; padding: 12px 24px; font-size: 1.05rem; border-radius: 14px; }
+.btn-petit { min-height: 32px; padding: 4px 11px; font-size: 0.86rem; border-radius: 9px; }
+.btn-icone { min-height: 36px; width: 36px; padding: 0; }
+.btn .rond-charge { width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: tourne 0.7s linear infinite; }
+
+/* ---------------------------------------------------------------- cartes, badges, pastilles */
+.carte {
+  background: var(--surface); border: 1px solid var(--bord); border-radius: var(--rayon); box-shadow: var(--ombre-1);
+  padding: 20px;
+}
+.carte-interactive { transition: transform var(--anim), box-shadow var(--anim), border-color var(--anim); cursor: pointer; }
+.carte-interactive:hover { transform: translateY(-2px); box-shadow: var(--ombre-2); border-color: var(--bord-fort); }
+.badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 650;
+  background: var(--fond-2); color: var(--texte-2); white-space: nowrap;
+}
+.badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.badge.sans-point::before { display: none; }
+.badge-brouillon { background: var(--fond-2); color: var(--texte-2); }
+.badge-questions, .badge-recap_regles { background: var(--info-doux); color: var(--primaire); }
+.badge-generation { background: var(--primaire-doux); color: var(--primaire); }
+.badge-generation::before { animation: pulse 1.2s infinite; }
+.badge-propose { background: var(--alerte-doux); color: var(--alerte); }
+.badge-accepte { background: var(--succes-doux); color: var(--succes); }
+.badge-refuse, .badge-impossible { background: var(--alerte-doux); color: var(--alerte); }
+.badge-erreur { background: var(--danger-doux); color: var(--danger); }
+.pastille {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--bord-fort);
+  background: var(--surface); cursor: pointer; font-size: 0.9rem; font-weight: 550; transition: all var(--anim);
+}
+.pastille:hover { border-color: var(--primaire); color: var(--primaire); }
+.pastille[aria-pressed='true'] { background: var(--primaire-doux); border-color: var(--primaire); color: var(--primaire); }
+.pastille .x { margin-left: 2px; opacity: 0.6; }
+
+/* ---------------------------------------------------------------- formulaires */
+.champ { display: flex; flex-direction: column; gap: 6px; }
+.champ > label, .etiquette { font-weight: 600; font-size: 0.92rem; }
+.aide { font-size: 0.84rem; color: var(--texte-3); }
+.saisie, .zone-texte, select.saisie {
+  width: 100%; border: 1px solid var(--bord-fort); background: var(--surface); border-radius: 11px; padding: 10px 13px;
+  transition: border-color var(--anim), box-shadow var(--anim);
+}
+.saisie:hover, .zone-texte:hover { border-color: var(--texte-3); }
+.saisie:focus, .zone-texte:focus { outline: none; border-color: var(--primaire); box-shadow: 0 0 0 4px color-mix(in srgb, var(--primaire) 18%, transparent); }
+.zone-texte { resize: vertical; min-height: 96px; line-height: 1.5; }
+.saisie[aria-invalid='true'] { border-color: var(--danger); }
+.erreur-champ { color: var(--danger); font-size: 0.85rem; }
+.force { height: 6px; border-radius: 4px; background: var(--fond-2); overflow: hidden; }
+.force > div { height: 100%; transition: width var(--anim), background var(--anim); }
+.segmente { display: inline-flex; background: var(--fond-2); border-radius: 12px; padding: 4px; gap: 2px; }
+.segmente button {
+  border: 0; background: none; padding: 7px 16px; border-radius: 9px; cursor: pointer; font-weight: 600; color: var(--texte-2);
+  transition: background var(--anim), color var(--anim);
+}
+.segmente button[aria-pressed='true'] { background: var(--surface); color: var(--texte); box-shadow: var(--ombre-1); }
+
+/* ---------------------------------------------------------------- alertes, toasts, modales */
+.alerte { display: flex; gap: 12px; padding: 14px 16px; border-radius: var(--rayon-s); border: 1px solid; align-items: flex-start; }
+.alerte-info { background: var(--info-doux); border-color: color-mix(in srgb, var(--primaire) 25%, transparent); }
+.alerte-succes { background: var(--succes-doux); border-color: color-mix(in srgb, var(--succes) 30%, transparent); }
+.alerte-attention { background: var(--alerte-doux); border-color: color-mix(in srgb, var(--alerte) 30%, transparent); }
+.alerte-erreur { background: var(--danger-doux); border-color: color-mix(in srgb, var(--danger) 30%, transparent); }
+.alerte .ico { font-size: 1.2rem; line-height: 1.4; }
+.toasts { position: fixed; right: 18px; bottom: 18px; z-index: 60; display: flex; flex-direction: column; gap: 8px; max-width: min(92vw, 380px); }
+.toast {
+  background: var(--texte); color: var(--fond); padding: 12px 16px; border-radius: 12px; box-shadow: var(--ombre-3);
+  animation: apparition 200ms ease-out; display: flex; gap: 10px; align-items: center;
+}
+.toast.erreur { background: var(--danger); color: #fff; }
+@media (max-width: 760px) { .toasts { bottom: 86px; left: 12px; right: 12px; max-width: none; } }
+.voile {
+  position: fixed; inset: 0; background: rgba(15, 18, 28, 0.45); z-index: 50; display: grid; place-items: center; padding: 16px;
+  animation: apparition 150ms ease-out;
+}
+.modale {
+  background: var(--surface); border-radius: 18px; box-shadow: var(--ombre-3); width: min(560px, 100%); max-height: 90vh; overflow: auto;
+  padding: 24px; border: 1px solid var(--bord);
+}
+.modale.large { width: min(1000px, 100%); }
+
+/* ---------------------------------------------------------------- squelettes, vide */
+.squelette {
+  background: linear-gradient(90deg, var(--fond-2) 25%, var(--surface-2) 50%, var(--fond-2) 75%);
+  background-size: 200% 100%; animation: glisse 1.4s ease-in-out infinite; border-radius: 10px;
+}
+.etat-vide { text-align: center; padding: 56px 20px; }
+.etat-vide .illustration { font-size: 3.4rem; margin-bottom: 8px; }
+
+/* ---------------------------------------------------------------- stepper (assistant) */
+.etapes { display: flex; gap: 6px; margin: 4px 0 26px; padding: 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.etapes li { flex: 1; min-width: 92px; }
+.etapes button {
+  width: 100%; border: 0; background: none; padding: 0; cursor: pointer; text-align: left; color: var(--texte-3);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.etapes button:disabled { cursor: default; }
+.etapes .trait { height: 5px; border-radius: 4px; background: var(--fond-2); transition: background var(--anim); }
+.etapes .nom { font-size: 0.85rem; font-weight: 650; display: flex; gap: 6px; align-items: center; }
+.etapes .num {
+  width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 0.72rem;
+  background: var(--fond-2); color: var(--texte-2);
+}
+.etapes .faite .trait { background: var(--primaire); }
+.etapes .faite .num { background: var(--primaire); color: var(--sur-primaire); }
+.etapes .faite { color: var(--texte-2); }
+.etapes .courante .trait { background: linear-gradient(90deg, var(--primaire), var(--accent)); }
+.etapes .courante { color: var(--texte); }
+.etapes .courante .num { background: var(--accent); color: #fff; }
+.etapes .vue .nom { text-decoration: underline; text-underline-offset: 4px; }

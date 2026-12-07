@@ -16,6 +16,7 @@ import { executerCodex, type OptionsCodex } from './codex.ts';
 
 const env = process.env;
 const PORT = Number(env.PORT ?? 3100);
+const HOTE = env.HOST ?? '0.0.0.0';
 const TOKEN = env.RUNNER_TOKEN ?? 'dev-runner-token';
 const FAKE = env.CODEX_FAKE === '1' || env.CODEX_FAKE === 'true';
 const JOBS_DIR = resolve(env.JOBS_DIR ?? './jobs');
@@ -114,5 +115,5 @@ setInterval(() => {
   if (n || s) journal({ msg: 'purge', espaces: n, sessions: s });
 }, 15 * 60_000).unref();
 
-serveur.listen(PORT, '0.0.0.0', () => journal({ msg: 'runner prêt', port: PORT, factice: FAKE, sandbox: options.sandbox }));
+serveur.listen(PORT, HOTE, () => journal({ msg: 'runner prêt', port: PORT, factice: FAKE, sandbox: options.sandbox }));
 for (const s of ['SIGTERM', 'SIGINT'] as const) process.on(s, () => serveur.close(() => process.exit(0)));

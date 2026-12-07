@@ -10,11 +10,13 @@
     "lint": "eslint src e2e"
   },
   "dependencies": {
-    "@fullcalendar/core": "^7.1.5",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fullcalendar/core": "^6.1.22",
     "@fullcalendar/daygrid": "^6.1.22",
     "@fullcalendar/interaction": "^6.1.22",
     "@fullcalendar/list": "^6.1.22",
-    "@fullcalendar/react": "^7.1.5",
+    "@fullcalendar/luxon3": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
     "@fullcalendar/timegrid": "^6.1.22",
     "@pv/schemas": "workspace:*",
     "@pv/verificateur": "workspace:*",
@@ -22,6 +24,7 @@
     "dompurify": "^3.5.1",
     "luxon": "^3.7.2",
     "marked": "^18.4.0",
+    "mermaid": "^12.4.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.3"

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verifications:
+    name: Lint, types, tests unitaires
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pv/verificateur build
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    name: Tests E2E (mode factice, sans secret)
+    runs-on: ubuntu-24.04
+    needs: verifications
+    env:
+      CALENDRIER_HORS_LIGNE: '1'
+      AUJOURDHUI: '2026-12-07'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: pnpm }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @pv/web exec playwright install --with-deps chromium
+      - name: Démarrer l'appli (runner factice, API, front)
+        run: |
+          ./scripts/dev.sh > dev.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:5173/api/health && break; sleep 1; done
+      - run: pnpm --filter @pv/web exec playwright test
+      - if: failure()
+        run: cat dev.log | tail -100
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: rapport-playwright, path: apps/web/playwright-report, retention-days: 7 }

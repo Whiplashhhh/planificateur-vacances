@@ -11,13 +11,17 @@
     "typecheck": "pnpm -r run typecheck",
     "lint": "pnpm -r run lint",
     "test": "pnpm -r run test",
-    "secrets:scan": "gitleaks git --redact --no-banner --config .gitleaks.toml"
+    "secrets:scan": "gitleaks git --redact --no-banner --config .gitleaks.toml",
+    "dev": "./scripts/dev.sh",
+    "e2e": "./scripts/playwright.sh test",
+    "captures": "CAPTURES=1 ./scripts/playwright.sh test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
     "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

@@ -1,0 +1,125 @@
+/* Thème : variables, clair par défaut, sombre selon le système. */
+:root {
+  color-scheme: light;
+  --fond: #f7f5f1;
+  --fond-2: #efebe4;
+  --surface: #ffffff;
+  --surface-2: #f9f8f6;
+  --bord: #e4dfd6;
+  --bord-fort: #cfc8bc;
+  --texte: #1d2230;
+  --texte-2: #4d5567;
+  --texte-3: #6b7283;
+  --primaire: #4352c9;
+  --primaire-fort: #3442b0;
+  --primaire-doux: #e9ebfb;
+  --sur-primaire: #ffffff;
+  --accent: #e8643c;
+  --succes: #18794e;
+  --succes-doux: #e3f5ec;
+  --alerte: #9a5b00;
+  --alerte-doux: #fdf1dc;
+  --danger: #c0334d;
+  --danger-doux: #fce8ec;
+  --info-doux: #e8f1fd;
+  --ombre-1: 0 1px 2px rgba(29, 34, 48, 0.06), 0 1px 3px rgba(29, 34, 48, 0.05);
+  --ombre-2: 0 4px 12px rgba(29, 34, 48, 0.08), 0 2px 4px rgba(29, 34, 48, 0.04);
+  --ombre-3: 0 18px 40px rgba(29, 34, 48, 0.14);
+  --rayon: 14px;
+  --rayon-s: 10px;
+  --rayon-xs: 7px;
+  --police: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --anim: 180ms cubic-bezier(0.2, 0.7, 0.3, 1);
+  --largeur: 1180px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fond: #111319;
+    --fond-2: #181b23;
+    --surface: #1a1d26;
+    --surface-2: #20242f;
+    --bord: #2c313e;
+    --bord-fort: #3b4152;
+    --texte: #eceef4;
+    --texte-2: #b7bdcb;
+    --texte-3: #949bab;
+    --primaire: #8b97ff;
+    --primaire-fort: #a3adff;
+    --primaire-doux: #262b4d;
+    --sur-primaire: #0f1224;
+    --accent: #ff8a63;
+    --succes: #4fd18f;
+    --succes-doux: #14301f;
+    --alerte: #f0b452;
+    --alerte-doux: #33280f;
+    --danger: #ff7d93;
+    --danger-doux: #3a1820;
+    --info-doux: #172338;
+    --ombre-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --ombre-2: 0 4px 14px rgba(0, 0, 0, 0.35);
+    --ombre-3: 0 18px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: var(--police);
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--texte);
+  background: var(--fond);
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 0.5em; letter-spacing: -0.015em; }
+h1 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.15rem); font-weight: 750; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.08rem; font-weight: 650; }
+p { margin: 0 0 0.8em; }
+a { color: var(--primaire); text-underline-offset: 3px; }
+button, input, textarea, select { font: inherit; color: inherit; }
+img, svg { display: block; max-width: 100%; }
+::selection { background: var(--primaire-doux); }
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primaire) 70%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+.lien-evitement {
+  position: absolute; left: 12px; top: -60px; z-index: 100;
+  background: var(--primaire); color: var(--sur-primaire); padding: 8px 14px; border-radius: 8px;
+}
+.lien-evitement:focus { top: 12px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------------------------------------------------------------- mise en page */
+.conteneur { width: 100%; max-width: var(--largeur); margin: 0 auto; padding-left: 20px; padding-right: 20px; }
+@media (max-width: 560px) { .conteneur { padding-left: 16px; padding-right: 16px; } }
+.page { padding-top: 28px; padding-bottom: 80px; animation: apparition 240ms ease-out; }
+.pile { display: flex; flex-direction: column; gap: var(--g, 12px); }
+.rangee { display: flex; align-items: center; gap: var(--g, 10px); flex-wrap: wrap; }
+.espace { flex: 1; }
+.centre { text-align: center; }
+.muet { color: var(--texte-2); }
+.petit { font-size: 0.88rem; }
+.tres-petit { font-size: 0.8rem; }
+.grille-cartes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+
+@keyframes apparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes tourne { to { transform: rotate(360deg); } }
+@keyframes glisse { from { background-position: -200% 0; } to { background-position: 200% 0; } }
