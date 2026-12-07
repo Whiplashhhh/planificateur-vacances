@@ -43,7 +43,10 @@ export function preparerEspace(dir: string, req: RequeteExecution, sourceSkill: 
     cpSync(join(sourceSkill, 'SKILL.md'), join(dir, SKILL_RELATIF, 'SKILL.md'));
     cpSync(join(sourceSkill, 'references'), join(dir, SKILL_RELATIF, 'references'), { recursive: true });
     cpSync(join(sourceSkill, 'scripts'), join(dir, SKILL_RELATIF, 'scripts'), { recursive: true });
-    chmodSync(join(dir, SKILL_RELATIF, 'scripts', 'verify'), 0o755);
+    // Les fichiers copiés depuis l'image restent en lecture seule, mais les dossiers doivent être
+    // inscriptibles pour que le dossier de travail puisse être supprimé à la fin.
+    dossiersInscriptibles(join(dir, SKILL_RELATIF));
+    chmodSync(join(dir, SKILL_RELATIF, 'scripts', 'verify'), 0o555);
     mkdirSync(join(dir, SKILL_RELATIF, 'corrections'), { recursive: true });
     mkdirSync(join(dir, 'lecons'), { recursive: true });
     for (const [f, contenu] of Object.entries(req.corrections)) writeFileSync(join(dir, SKILL_RELATIF, f), contenu);
@@ -55,6 +58,13 @@ export function preparerEspace(dir: string, req: RequeteExecution, sourceSkill: 
     execFileSync('git', ['init', '-q'], { cwd: dir, env: { PATH: process.env.PATH ?? '/usr/bin:/bin' } });
   }
   for (const [f, contenu] of Object.entries(req.entrees)) writeFileSync(join(dir, f), contenu);
+}
+
+function dossiersInscriptibles(racine: string): void {
+  chmodSync(racine, 0o755);
+  for (const e of readdirSync(racine, { withFileTypes: true })) {
+    if (e.isDirectory()) dossiersInscriptibles(join(racine, e.name));
+  }
 }
 
 export function lireFichiers(dir: string, noms: string[]): Record<string, string | null> {

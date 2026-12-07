@@ -1,4 +1,5 @@
-import { existsSync, mkdtempSync, readFileSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -46,6 +47,17 @@ describe('dossier de travail', () => {
     expect(existsSync(join(dir, 'lecons/0001-soir.md'))).toBe(true);
     expect(existsSync(join(dir, 'demande.json'))).toBe(true);
     expect(existsSync(join(dir, '.git'))).toBe(true);
+  });
+  it('le dossier reste supprimable même si le skill source est en lecture seule', () => {
+    const base = mkdtempSync(join(tmpdir(), 'runner-'));
+    const source = join(base, 'skill');
+    cpSync(join(racine, 'skill/planificateur-vacances'), source, { recursive: true });
+    execFileSync('chmod', ['-R', 'a-w', source]);
+    const dir = join(base, 'ro');
+    preparerEspace(dir, req(), source);
+    rmSync(dir, { recursive: true });
+    expect(existsSync(dir)).toBe(false);
+    execFileSync('chmod', ['-R', 'u+w', source]);
   });
 });
 
