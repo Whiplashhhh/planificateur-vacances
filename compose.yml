@@ -1,0 +1,72 @@
+# Planificateur de vacances — déploiement (voir docs/deploiement.md).
+# Variables lues dans /srv/planificateur-vacances/.env (passé avec --env-file).
+name: planificateur-vacances
+
+x-durci: &durci
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: "3" }
+
+services:
+  app:
+    <<: *durci
+    image: planificateur-vacances-app:${PV_TAG:-latest}
+    build: { context: ., target: app }
+    user: "${PV_UID:-1000}:${PV_GID:-1000}"
+    env_file: ${PV_ENV_FILE:-/srv/planificateur-vacances/.env}
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /data
+      RUNNER_URL: http://runner:3100
+    volumes:
+      - ${PV_DATA_HOST:-/srv/planificateur-vacances/data}:/data
+    tmpfs: [/tmp]
+    ports:
+      - "127.0.0.1:${PV_PORT:-8192}:3000"   # uniquement sur la boucle locale, derrière le Caddy partagé
+    networks: [interne, sortie]
+    mem_limit: 384m
+    cpus: 1.0
+    pids_limit: 128
+    depends_on:
+      runner: { condition: service_healthy }
+
+  runner:
+    <<: *durci
+    image: planificateur-vacances-runner:${PV_TAG:-latest}
+    build: { context: ., target: runner }
+    user: "${PV_UID:-1000}:${PV_GID:-1000}"
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN:?RUNNER_TOKEN manquant}
+      CODEX_FAKE: ${CODEX_FAKE:-0}
+      # Le sandbox bubblewrap de Codex ne peut pas fonctionner dans ce conteneur durci (ADR-013) :
+      # l'isolation est assurée par le conteneur lui-même et le proxy de sortie filtrant.
+      CODEX_SANDBOX: danger-full-access
+      HTTPS_PROXY: http://proxy:8888
+      NO_PROXY: localhost,127.0.0.1,app,runner
+    volumes:
+      - ${PV_JOBS_HOST:-/srv/planificateur-vacances/jobs}:/jobs
+      - ${CODEX_HOME_HOST:-/srv/planificateur-vacances/codex-home}:/codex-home
+    tmpfs: ["/tmp:rw,exec,size=256m"]
+    networks: [interne]        # aucun accès direct à Internet, aucun port publié
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 256
+    depends_on: [proxy]
+
+  proxy:
+    <<: *durci
+    image: planificateur-vacances-proxy:${PV_TAG:-latest}
+    build: { context: ., target: proxy }
+    tmpfs: [/tmp, /run/tinyproxy]
+    networks: [interne, sortie]
+    mem_limit: 32m
+    cpus: 0.25
+
+networks:
+  interne:
+    internal: true
+  sortie: {}

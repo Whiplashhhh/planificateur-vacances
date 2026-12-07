@@ -64,3 +64,12 @@ EXPOSE 3100
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:3100/sante').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "/opt/pv/runner.js"]
+
+# ---------------------------------------------------------------- cible proxy (sortie filtrée du runner)
+FROM alpine:3.22 AS proxy
+RUN apk add --no-cache tinyproxy
+COPY deploy/proxy/tinyproxy.conf /etc/tinyproxy/tinyproxy.conf
+COPY deploy/proxy/autorises.txt /etc/tinyproxy/autorises.txt
+USER nobody
+EXPOSE 8888
+CMD ["tinyproxy", "-d", "-c", "/etc/tinyproxy/tinyproxy.conf"]

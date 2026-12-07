@@ -24,6 +24,9 @@ function environnement(o: OptionsCodex): NodeJS.ProcessEnv {
     LANG: 'C.UTF-8',
     TZ: 'Europe/Paris',
     PV_VERIFY: o.verify,
+    // Sortie réseau uniquement via le proxy filtrant (domaines OpenAI).
+    ...(process.env.HTTPS_PROXY ? { HTTPS_PROXY: process.env.HTTPS_PROXY, HTTP_PROXY: process.env.HTTPS_PROXY, https_proxy: process.env.HTTPS_PROXY, http_proxy: process.env.HTTPS_PROXY } : {}),
+    ...(process.env.SSL_CERT_FILE ? { SSL_CERT_FILE: process.env.SSL_CERT_FILE } : {}),
   };
 }
 
