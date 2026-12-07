@@ -39,6 +39,8 @@ done
 
 # Sauvegarde nocturne (crontab de l'utilisateur, 3 h 15).
 LIGNE="15 3 * * * bash $SRC/deploy/sauvegarde.sh >> $BASE/backups/sauvegarde.log 2>&1"
-( crontab -l 2>/dev/null | grep -v 'deploy/sauvegarde.sh' ; echo "$LIGNE" ) | crontab -
+# (« || true » : grep -v renvoie 1 s'il ne reste aucune autre ligne ; sans lui, set -e viderait la crontab.)
+{ crontab -l 2>/dev/null | grep -v 'deploy/sauvegarde.sh' || true; echo "$LIGNE"; } | crontab -
+crontab -l | grep -q 'deploy/sauvegarde.sh' || { echo "✗ Impossible d'installer la sauvegarde nocturne"; exit 1; }
 echo "✓ Sauvegarde nocturne planifiée"
 docker image prune -f --filter "label=com.docker.compose.project=planificateur-vacances" >/dev/null 2>&1 || true
