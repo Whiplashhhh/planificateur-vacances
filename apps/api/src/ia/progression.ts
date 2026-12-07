@@ -79,7 +79,7 @@ export function traduireEvenement(ev: Record<string, unknown>, typeAppel: string
     const cmd = item.command ?? '';
     const estVerif = /scripts\/verify|verify\.mjs/.test(cmd);
     if (type === 'item.started') {
-      if (estVerif) return { niveau: 'verification', message: 'Vérification du planning…' };
+      if (estVerif) return { niveau: 'verification', message: typeAppel === 'formalisation' ? 'Vérification de tes règles…' : 'Vérification du planning…' };
       if (/lecons/.test(cmd)) return { niveau: 'info', message: 'Je relis tes retours précédents…' };
       if (/SKILL\.md|references/.test(cmd)) return { niveau: 'info', message: 'Je relis ma méthode…' };
       if (/contraintes\.json/.test(cmd)) return { niveau: 'info', message: 'Je lis tes règles…' };
@@ -89,7 +89,7 @@ export function traduireEvenement(ev: Record<string, unknown>, typeAppel: string
     if (type === 'item.completed' && estVerif) {
       const r = rapportDepuisSortie(item.aggregated_output);
       if (!r) return null;
-      if (r.ok) return { niveau: 'succes', message: 'Vérification : tout est bon ✓' };
+      if (r.ok) return { niveau: 'succes', message: typeAppel === 'formalisation' ? 'Règles valides ✓' : 'Vérification : tout est bon ✓' };
       return { niveau: 'alerte', message: `Vérification : ${resumerErreurs(r.errors)} — je corrige…` };
     }
     return null;
