@@ -37,6 +37,9 @@ for i in $(seq 1 60); do
   sleep 2
 done
 
+# « latest » suit la version en ligne (utilisé par les commandes ponctuelles, ex. reconnexion de Codex).
+for img in app runner proxy; do docker tag "planificateur-vacances-$img:$PV_TAG" "planificateur-vacances-$img:latest"; done
+
 # Sauvegarde nocturne (crontab de l'utilisateur, 3 h 15).
 LIGNE="15 3 * * * bash $SRC/deploy/sauvegarde.sh >> $BASE/backups/sauvegarde.log 2>&1"
 # (« || true » : grep -v renvoie 1 s'il ne reste aucune autre ligne ; sans lui, set -e viderait la crontab.)
