@@ -53,7 +53,7 @@ pnpm dev        # → http://127.0.0.1:5173  (admin / Admin-Local-2026, Codex fa
 `pnpm dev` démarre le runner en mode **factice** (`CODEX_FAKE=1`) : des réponses réalistes, un planificateur glouton validé par le vrai vérificateur, et même les cas « impossible » ou « relance » (tape `#impossible` ou `#relance` dans tes envies).
 
 ```bash
-pnpm test       # 198 tests unitaires et d'API (vérificateur couvert à 99 %)
+pnpm test       # 199 tests unitaires et d'API (vérificateur couvert à 99 %)
 pnpm e2e        # parcours complet Playwright : invitation → planning → refus → nouvelle version → .ics
 pnpm captures   # captures bureau/mobile, clair/sombre
 ```
