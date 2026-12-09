@@ -78,13 +78,15 @@ export function etapeDepuisEvenement(ev: Record<string, unknown>): EtapeLabo | n
   if (!item) return null;
   if (item.type === 'command_execution' && ev.type === 'item.completed') {
     const texte = nettoyerCommande(item.command ?? '');
+    // Lire le script (cat, head, sed…) n'est pas le lancer.
+    if (/\b(cat|head|tail|sed|less|nl)\b[^|;&]*scripts\/verify/.test(texte) && !/scripts\/verify\s+--/.test(texte)) return { genre: 'lecture', texte };
     if (/scripts\/verify|verify\.mjs/.test(texte)) {
       const r = rapportDepuisSortie(item.aggregated_output);
       return { genre: 'verify', texte, ok: r?.ok, erreurs: r?.errors.length, codes: r ? [...new Set(r.errors.map((e) => e.code))].slice(0, 6) : undefined };
     }
     if (/SKILL\.md/.test(texte)) return { genre: 'skill', texte };
     if (/references\//.test(texte)) return { genre: 'reference', texte };
-    if (/>\s*planning\.json|planning\.json\s*<</.test(texte)) return { genre: 'ecriture', texte };
+    if (/>\s*planning\.json|planning\.json\s*<<|writeFileSync\(\s*['"`](\.\/)?planning\.json/.test(texte)) return { genre: 'ecriture', texte };
     if (/\b(cat|sed|head|tail|less|nl|rg|grep|ls|find|jq)\b/.test(texte)) return { genre: 'lecture', texte };
     return { genre: 'autre', texte };
   }

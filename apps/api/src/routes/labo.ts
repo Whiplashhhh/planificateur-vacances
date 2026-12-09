@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { NOM_VARIANTE } from '@pv/schemas/runner';
+import { NOM_VARIANTE, OUTIL_RETIRABLE } from '@pv/schemas/runner';
 import { exigerAdmin } from '../auth.ts';
 import { EFFORTS_LABO, PROMPT_LABO } from '../labo/labo.ts';
 import { SCENARIO_CONTRAINTES, SCENARIO_DEMANDE } from '../labo/scenario.ts';
@@ -11,7 +11,8 @@ const corpsExperience = z.object({
   effort: z.enum(EFFORTS_LABO),
   variante: z
     .record(z.string().regex(NOM_VARIANTE, 'Seuls SKILL.md et references/*.md peuvent varier.'), z.string().max(100_000).nullable())
-    .refine((v) => Object.keys(v).length <= 10, 'Trop de fichiers.'),
+    .refine((v) => Object.keys(v).length <= 10, 'Trop de fichiers.')
+    .refine((v) => !(OUTIL_RETIRABLE in v) || v[OUTIL_RETIRABLE] === null, 'L\'outil peut être retiré, jamais remplacé.'),
 });
 
 /** Labo de la page cachée : réservé à l'admin (chaque expérience est un vrai appel à Codex). */

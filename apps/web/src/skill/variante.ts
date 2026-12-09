@@ -18,10 +18,26 @@ export interface Variante {
   introuvables: string[];
 }
 
+/** Retraits « entiers », en plus des parties : tout le skill, ou l'outil (retiré, jamais remplacé). */
+export const RETRAITS_ENTIERS = [
+  { id: 'skill-entier', titre: 'Tout le skill (SKILL.md et références)' },
+  { id: 'outil-verify', titre: 'L\'outil scripts/verify' },
+] as const;
+
+export function titreRetrait(id: string): string {
+  return RETRAITS_ENTIERS.find((r) => r.id === id)?.titre ?? TOUTES_PARTIES.find((p) => p.id === id)?.titre ?? id;
+}
+
 export function construireVariante(sources: Sources, ids: string[]): Variante {
   let skill = sources.skill;
   const fichiers: Record<string, string | null> = {};
   const introuvables: string[] = [];
+  if (ids.includes('outil-verify')) fichiers['scripts/verify'] = null;
+  if (ids.includes('skill-entier')) {
+    fichiers['SKILL.md'] = null;
+    for (const f of Object.keys(sources.fichiers)) if (f.startsWith('references/')) fichiers[f] = null;
+    return { fichiers, introuvables };
+  }
   for (const id of ids) {
     const p = TOUTES_PARTIES.find((x) => x.id === id);
     if (!p) continue;

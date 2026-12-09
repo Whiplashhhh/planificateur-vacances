@@ -2,7 +2,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Sources } from './explications.ts';
-import { PRESETS, TOUTES_PARTIES, construireVariante, fichierReference } from './variante.ts';
+import { PRESETS, RETRAITS_ENTIERS, TOUTES_PARTIES, construireVariante, fichierReference } from './variante.ts';
 
 const dossier = join(import.meta.dirname, '../../../../skill/planificateur-vacances');
 const skill = readFileSync(join(dossier, 'SKILL.md'), 'utf8');
@@ -34,8 +34,16 @@ describe('labo : variantes du skill', () => {
     expect(construireVariante(sources, ['entete-nom']).fichiers['SKILL.md']!.startsWith('---')).toBe(false);
   });
 
+  it('retraits entiers : tout le skill, et l\'outil (retiré, jamais remplacé)', () => {
+    const v = construireVariante(sources, ['skill-entier', 'outil-verify']).fichiers;
+    expect(v['SKILL.md']).toBeNull();
+    expect(v['scripts/verify']).toBeNull();
+    expect(Object.keys(v).filter((f) => f.startsWith('references/')).length).toBe(3);
+    expect(construireVariante(sources, ['outil-verify']).fichiers).toEqual({ 'scripts/verify': null });
+  });
+
   it('les préréglages citent des parties existantes et se cumulent', () => {
-    for (const p of PRESETS) for (const id of p.ids) expect(TOUTES_PARTIES.some((x) => x.id === id), id).toBe(true);
+    for (const p of PRESETS) for (const id of p.ids) expect(TOUTES_PARTIES.some((x) => x.id === id) || RETRAITS_ENTIERS.some((x) => x.id === id), id).toBe(true);
     const v = construireVariante(sources, ['boucle', 'outils', 'ref-formats']);
     expect(v.fichiers['references/formats.md']).toBeNull();
     expect(v.fichiers['SKILL.md']).not.toContain('## Outils');

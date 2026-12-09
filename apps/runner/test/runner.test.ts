@@ -35,7 +35,9 @@ describe('validation des requêtes', () => {
   });
   it('variante de labo : seulement SKILL.md et references/*.md, jamais les scripts', () => {
     expect(() => validerRequete(req({ varianteSkill: { 'SKILL.md': '# x', 'references/formats.md': null } }))).not.toThrow();
-    expect(() => validerRequete(req({ varianteSkill: { 'scripts/verify': 'exit 0' } }))).toThrow(/variante refusé/);
+    expect(() => validerRequete(req({ varianteSkill: { 'scripts/verify': 'echo \'{"ok":true}\'' } }))).toThrow(/jamais remplacé/);
+    expect(() => validerRequete(req({ varianteSkill: { 'scripts/verify': null } }))).not.toThrow();
+    expect(() => validerRequete(req({ varianteSkill: { 'scripts/autre': null } }))).toThrow(/variante refusé/);
     expect(() => validerRequete(req({ varianteSkill: { 'references/../scripts/verify': 'x' } }))).toThrow(RequeteInvalide);
     expect(() => validerRequete(req({ varianteSkill: { '../AGENTS.md': 'x' } }))).toThrow(RequeteInvalide);
   });
@@ -60,7 +62,9 @@ describe('dossier de travail', () => {
     cpSync(join(racine, 'skill/planificateur-vacances'), source, { recursive: true });
     const avant = readFileSync(join(source, 'SKILL.md'), 'utf8');
     const dir = join(base, 'labo');
-    preparerEspace(dir, req({ varianteSkill: { 'SKILL.md': '# Skill amputé', 'references/formats.md': null } }), source);
+    preparerEspace(dir, req({ varianteSkill: { 'SKILL.md': '# Skill amputé', 'references/formats.md': null, 'scripts/verify': null } }), source);
+    expect(existsSync(join(dir, SKILL_RELATIF, 'scripts/verify'))).toBe(false);
+    expect(existsSync(join(source, 'scripts/verify'))).toBe(true);
     expect(readFileSync(join(dir, SKILL_RELATIF, 'SKILL.md'), 'utf8')).toBe('# Skill amputé');
     expect(existsSync(join(dir, SKILL_RELATIF, 'references/formats.md'))).toBe(false);
     expect(existsSync(join(dir, SKILL_RELATIF, 'references/regles.md'))).toBe(true);

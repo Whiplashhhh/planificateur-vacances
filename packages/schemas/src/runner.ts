@@ -67,5 +67,7 @@ export const NOMS_ENTREES = ['demande.json', 'contraintes.json', 'planning.json'
 /** Fichiers modifiables depuis l'appli : uniquement les corrections. */
 export const NOM_CORRECTION = /^corrections\/[a-z0-9][a-z0-9-]{0,60}\.md$/;
 export const NOM_LECON = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;
-/** Fichiers qu'une variante de labo peut remplacer ou retirer (jamais scripts/). */
-export const NOM_VARIANTE = /^(SKILL\.md|references\/[a-z0-9][a-z0-9-]{0,60}\.md)$/;
+/** Fichiers qu'une variante de labo peut remplacer ou retirer. */
+export const NOM_VARIANTE = /^(SKILL\.md|references\/[a-z0-9][a-z0-9-]{0,60}\.md|scripts\/verify)$/;
+/** L'outil ne peut qu'être RETIRÉ (valeur null), jamais remplacé par un autre script. */
+export const OUTIL_RETIRABLE = 'scripts/verify';

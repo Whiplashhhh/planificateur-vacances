@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { NOM_CORRECTION, NOM_LECON, NOM_VARIANTE, NOMS_ENTREES, type RequeteExecution } from '@pv/schemas/runner';
+import { NOM_CORRECTION, NOM_LECON, NOM_VARIANTE, NOMS_ENTREES, OUTIL_RETIRABLE, type RequeteExecution } from '@pv/schemas/runner';
 
 export const SKILL_RELATIF = '.agents/skills/planificateur-vacances';
 const TAILLE_MAX = 2 * 1024 * 1024;
@@ -25,7 +25,10 @@ export function validerRequete(req: RequeteExecution): void {
   for (const f of [...Object.keys(req.entrees), ...req.recuperer]) {
     if (!(NOMS_ENTREES as readonly string[]).includes(f)) throw new RequeteInvalide(`Fichier refusé : ${f}`);
   }
-  for (const f of Object.keys(req.varianteSkill ?? {})) if (!NOM_VARIANTE.test(f)) throw new RequeteInvalide(`Fichier de variante refusé : ${f}`);
+  for (const [f, c] of Object.entries(req.varianteSkill ?? {})) {
+    if (!NOM_VARIANTE.test(f)) throw new RequeteInvalide(`Fichier de variante refusé : ${f}`);
+    if (f === OUTIL_RETIRABLE && c !== null) throw new RequeteInvalide('L\'outil peut être retiré, jamais remplacé');
+  }
   if (!['questions', 'formalisation', 'generation', 'lecon', 'edition_skill'].includes(req.schemaSortie)) throw new RequeteInvalide('Schéma inconnu');
   if (!/^[a-z0-9._-]{1,60}$/i.test(req.modele) || !/^[a-z]{1,12}$/.test(req.effort)) throw new RequeteInvalide('Modèle invalide');
   if (req.reprendreSession && !/^[A-Za-z0-9-]{8,80}$/.test(req.reprendreSession)) throw new RequeteInvalide('Session invalide');

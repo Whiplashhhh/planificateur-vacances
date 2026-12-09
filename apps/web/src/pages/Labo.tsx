@@ -14,7 +14,7 @@ import { Alerte, Bouton, Squelette } from '../composants/ui.tsx';
 import { useSession } from '../session.tsx';
 import { accesAutorise } from '../skill/commandeSecrete.ts';
 import { PARTIES, type Sources } from '../skill/explications.ts';
-import { PRESETS, TOUTES_PARTIES, construireVariante } from '../skill/variante.ts';
+import { PRESETS, RETRAITS_ENTIERS, construireVariante, titreRetrait } from '../skill/variante.ts';
 import type { Contraintes, Planning, Rapport } from '../types.ts';
 
 interface EtapeLabo { genre: 'skill' | 'reference' | 'lecture' | 'ecriture' | 'verify' | 'autre'; texte: string; ok?: boolean; erreurs?: number; codes?: string[] }
@@ -64,7 +64,8 @@ export function Labo() {
   }, [enCours, charger]);
 
   const variante = useMemo(() => (sources ? construireVariante(sources, ids) : null), [sources, ids]);
-  const skillVariante = texteMain ?? (variante?.fichiers['SKILL.md'] ?? sources?.skill ?? '');
+  const skillSupprime = variante?.fichiers['SKILL.md'] === null;
+  const skillVariante = texteMain ?? (skillSupprime ? '' : variante?.fichiers['SKILL.md'] ?? sources?.skill ?? '');
 
   if (!autorise) {
     return (
@@ -94,7 +95,7 @@ export function Labo() {
     const nouveaux = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
     setIds(nouveaux);
     setTexteMain(null);
-    setLibelle(nouveaux.length ? `Sans : ${nouveaux.map((x) => TOUTES_PARTIES.find((p) => p.id === x)?.titre.split(' (')[0]).join(', ')}` : PRESETS[0].titre);
+    setLibelle(nouveaux.length ? `Sans : ${nouveaux.map((x) => titreRetrait(x).split(' (')[0]).join(', ')}` : PRESETS[0].titre);
   };
 
   const lancer = async () => {
@@ -103,9 +104,9 @@ export function Labo() {
     setErreur('');
     try {
       const fichiers = { ...variante.fichiers };
-      if (texteMain !== null) fichiers['SKILL.md'] = texteMain;
+      if (texteMain !== null && !skillSupprime) fichiers['SKILL.md'] = texteMain;
       if (fichiers['SKILL.md'] === sources.skill) delete fichiers['SKILL.md'];
-      const retraits = [...ids.map((x) => TOUTES_PARTIES.find((p) => p.id === x)?.titre ?? x), ...(texteMain !== null ? ['SKILL.md modifié à la main'] : [])];
+      const retraits = [...ids.map(titreRetrait), ...(texteMain !== null && !skillSupprime ? ['SKILL.md modifié à la main'] : [])];
       const nom = texteMain !== null && !ids.length ? 'SKILL.md modifié à la main' : libelle;
       if (avecTemoin && Object.keys(fichiers).length) await post('/api/labo/experiences', { libelle: PRESETS[0].titre, retraits: [], effort, variante: {} });
       await post('/api/labo/experiences', { libelle: nom, retraits, effort, variante: fichiers });
@@ -163,6 +164,14 @@ export function Labo() {
           <details>
             <summary>Choisir partie par partie ({ids.length} retirée{ids.length > 1 ? 's' : ''})</summary>
             <div className="parties-labo">
+              <fieldset>
+                <legend>Fichiers entiers</legend>
+                {RETRAITS_ENTIERS.map((r) => (
+                  <label key={r.id} className="case">
+                    <input type="checkbox" checked={ids.includes(r.id)} onChange={() => basculer(r.id)} /> {r.titre}
+                  </label>
+                ))}
+              </fieldset>
               {PARTIES.map((g) => (
                 <fieldset key={g.groupe}>
                   <legend>{g.groupe}</legend>
@@ -177,7 +186,7 @@ export function Labo() {
           </details>
           <details>
             <summary>Modifier SKILL.md à la main {texteMain !== null && <span className="badge">modifié</span>}</summary>
-            {!sources ? <Squelette h={200} /> : (
+            {!sources ? <Squelette h={200} /> : skillSupprime ? <p className="petit muet">SKILL.md est retiré dans cette expérience.</p> : (
               <>
                 <textarea className="zone-texte code-edition" rows={16} value={skillVariante} onChange={(e) => setTexteMain(e.target.value)} spellCheck={false} aria-label="Contenu de SKILL.md pour cette expérience" />
                 {texteMain !== null && <button type="button" className="btn btn-petit" onClick={() => setTexteMain(null)}>Annuler mes modifications</button>}

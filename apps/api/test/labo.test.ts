@@ -58,7 +58,7 @@ describe('labo (page cachée)', () => {
   });
 
   it('la variante ne peut toucher que SKILL.md et references/*.md', async () => {
-    for (const f of ['scripts/verify', '../AGENTS.md', 'references/../scripts/verify', 'corrections/x.md']) {
+    for (const f of ['scripts/verify', 'scripts/autre', '../AGENTS.md', 'references/../scripts/verify', 'corrections/x.md']) {
       expect((await admin.req('POST', '/api/labo/experiences', { libelle: 'x', retraits: [], effort: 'low', variante: { [f]: 'exit 0' } })).statusCode, f).toBe(400);
     }
     expect((await admin.req('POST', '/api/labo/experiences', { libelle: 'x', retraits: [], effort: 'high', variante: {} })).statusCode).toBe(400);
@@ -99,7 +99,9 @@ describe('labo : lecture du flux Codex', () => {
     expect(nettoyerCommande('ls -la')).toBe('ls -la');
     expect(etapeDepuisEvenement({ type: 'item.started', item: { type: 'command_execution', command: 'ls' } })).toBeNull();
     expect(etapeDepuisEvenement({ type: 'item.completed', item: { type: 'command_execution', command: "cat > planning.json <<'EOF'" } })?.genre).toBe('ecriture');
+    expect(etapeDepuisEvenement({ type: 'item.completed', item: { type: 'command_execution', command: "node -e \"fs.writeFileSync('planning.json', x)\"" } })?.genre).toBe('ecriture');
     expect(etapeDepuisEvenement({ type: 'item.completed', item: { type: 'command_execution', command: 'cat contraintes.json' } })?.genre).toBe('lecture');
+    expect(etapeDepuisEvenement({ type: 'item.completed', item: { type: 'command_execution', command: 'head -160 .agents/skills/x/scripts/verify' } })?.genre).toBe('lecture');
     expect(etapeDepuisEvenement({ type: 'item.completed', item: { type: 'command_execution', command: 'scripts/verify --planning planning.json', aggregated_output: 'pas du json' } })).toMatchObject({ genre: 'verify', ok: undefined });
   });
 });
