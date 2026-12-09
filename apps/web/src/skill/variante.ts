@@ -59,11 +59,15 @@ export function construireVariante(sources: Sources, ids: string[]): Variante {
   return { fichiers, introuvables };
 }
 
-/** Expériences toutes prêtes pour la démo. */
-export const PRESETS: { id: string; titre: string; ids: string[]; attendu: string }[] = [
-  { id: 'temoin', titre: 'Témoin : skill complet', ids: [], attendu: 'Planning valide, verify lancé au moins une fois, références lues.' },
-  { id: 'sans-boucle', titre: 'Sans boucle de vérification ni outils', ids: ['boucle', 'outils'], attendu: 'verify lancé moins souvent, voire jamais : les erreurs restent dans le planning.' },
-  { id: 'sans-formats', titre: 'Sans references/formats.md', ids: ['ref-formats'], attendu: 'L\'IA invente les noms de champs : planning.json au mauvais format, ou absent.' },
-  { id: 'sans-methode', titre: 'Sans la méthode de placement', ids: ['methode'], attendu: 'Plus d\'allers-retours avec verify, plus de tokens ; erreurs si la boucle ne suffit pas.' },
-  { id: 'sans-entete', titre: 'Sans en-tête (name + description)', ids: ['entete-nom'], attendu: 'Codex ne découvre pas le skill : il improvise sans méthode, sans format et sans verify.' },
+/**
+ * Expériences toutes prêtes pour la démo. « constate » : ce qu'on a observé avec le vrai Codex
+ * (gpt-6.2-sol, effort rapide, 09/12/2026). L'IA n'est pas déterministe : relancer peut donner autre chose.
+ */
+export const PRESETS: { id: string; titre: string; ids: string[]; constate: string; casse: boolean }[] = [
+  { id: 'temoin', titre: 'Témoin : skill complet', ids: [], casse: false, constate: 'Planning valide en ≈ 40 s : SKILL.md et références lus, verify lancé, dernier passage OK.' },
+  { id: 'sans-outil', titre: 'Sans l\'outil verify', ids: ['outil-verify'], casse: true, constate: 'Planning correct… mais déclaré « impossible » : le skill interdit de conclure sans un passage de verify réussi. L\'appli dirait à tort « tes règles se contredisent ».' },
+  { id: 'sans-rien', titre: 'Ni skill ni outil', ids: ['skill-entier', 'outil-verify'], casse: true, constate: 'Aucun planning.json… et pourtant l\'IA répond « 8 h de révisions sont planifiées ». Elle invente sa réussite.' },
+  { id: 'sans-skill', titre: 'Sans le skill (mais avec l\'outil)', ids: ['skill-entier'], casse: false, constate: 'Surprise : ça marche. Codex trouve scripts/verify, lit son usage (--planning planning.json), se trompe de format, et corrige grâce aux messages d\'erreur. L\'outil se documente tout seul.' },
+  { id: 'sans-formats', titre: 'Sans formats.md ni l\'exemple', ids: ['ref-formats', 'exemple'], casse: false, constate: 'Ça marche aussi : les messages de verify (SCHEMA_INVALIDE…) suffisent à retrouver le format. Redondance voulue.' },
+  { id: 'sans-boucle', titre: 'Sans boucle de vérification ni section Outils', ids: ['boucle', 'outils'], casse: false, constate: 'verify est quand même lancé (la description et le message final le citent), avec moins d\'effort : ≈ 90 k tokens au lieu de 145 k.' },
 ];

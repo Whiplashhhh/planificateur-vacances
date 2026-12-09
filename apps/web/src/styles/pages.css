@@ -398,3 +398,8 @@
 .mini-jour > strong { text-transform: capitalize; }
 .mini-evt { border-left: 4px solid var(--bord-fort); padding: 2px 6px; background: var(--surface-2); border-radius: 4px; }
 .mini-evt.en-erreur { background: var(--danger-doux); outline: 1px solid var(--danger); }
+.badge-constat { white-space: nowrap; font-size: 0.7rem; font-weight: 700; padding: 1px 7px; border-radius: 999px; vertical-align: middle; margin-left: 4px; }
+.badge-constat.casse { background: var(--danger-doux); color: var(--danger); }
+.badge-constat.tient { background: var(--succes-doux); color: var(--succes); }
+.reponse-ia { margin: 0; padding: 8px 12px; border-left: 3px solid var(--bord-fort); background: var(--surface-2); font-style: italic; font-size: 0.9rem; display: grid; gap: 2px; }
+.reponse-ia > span { font-style: normal; }

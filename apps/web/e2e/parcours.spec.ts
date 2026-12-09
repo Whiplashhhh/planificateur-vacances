@@ -195,11 +195,11 @@ test('skill : outils visibles, page cachée accessible seulement par la commande
   // Le labo : retirer une partie du skill et lancer l'expérience (+ un témoin en parallèle).
   await page.getByRole('link', { name: /Le labo/ }).click();
   await expect(page.getByRole('heading', { name: 'Enlève un morceau du skill, regarde ce qui casse' })).toBeVisible();
-  await page.getByRole('button', { name: /Sans references\/formats\.md/ }).click();
-  await expect(page.getByRole('code').filter({ hasText: 'references/formats.md' })).toBeVisible();
+  await page.getByRole('button', { name: /Sans l'outil verify/ }).click();
+  await expect(page.getByRole('code').filter({ hasText: 'scripts/verify' })).toBeVisible();
   await page.getByRole('button', { name: /Lancer les 2 expériences/ }).click();
   // Les plus récentes d'abord : la variante, puis le témoin (la base est partagée entre les projets).
-  await expect(page.locator('.experience').nth(0).getByRole('heading', { name: 'Sans references/formats.md' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.experience').nth(0).getByRole('heading', { name: 'Sans l\'outil verify' })).toBeVisible({ timeout: 10_000 });
   await expect(page.locator('.experience').nth(1).getByRole('heading', { name: 'Témoin : skill complet' })).toBeVisible();
   await expect(page.locator('.experience').nth(0).locator('.verdict')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.experience').nth(1).locator('.verdict')).toBeVisible({ timeout: 60_000 });

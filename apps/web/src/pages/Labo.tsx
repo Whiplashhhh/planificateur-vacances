@@ -156,8 +156,8 @@ export function Labo() {
           <div className="presets">
             {PRESETS.map((p) => (
               <button key={p.id} type="button" className="preset" aria-pressed={libelle === p.titre && texteMain === null} onClick={() => choisirPreset(p)}>
-                <strong>{p.ids.length ? '✂️' : '🧪'} {p.titre}</strong>
-                <span className="petit muet">Attendu : {p.attendu}</span>
+                <strong>{p.ids.length ? '✂️' : '🧪'} {p.titre} {p.ids.length > 0 && <span className={`badge-constat ${p.casse ? 'casse' : 'tient'}`}>{p.casse ? 'ça casse' : 'ça tient'}</span>}</strong>
+                <span className="petit muet">Constaté : {p.constate}</span>
               </button>
             ))}
           </div>
@@ -247,9 +247,16 @@ function Chrono({ depuis }: { depuis: string }) {
 
 function verdict(r: ResultatLabo): { ok: boolean; titre: string; detail: string } {
   if (r.erreurCodex && !r.planningPresent) return { ok: false, titre: 'Échec de l\'IA', detail: r.erreurCodex };
+  if (!r.planningPresent && r.statutSortie === 'ok') return { ok: false, titre: 'L\'IA dit « c\'est fait »… mais il n\'y a aucun planning', detail: 'Elle affirme avoir réussi sans avoir écrit planning.json : rien à afficher.' };
   if (!r.planningPresent) return { ok: false, titre: 'Aucun planning.json', detail: r.statutSortie === 'impossible' ? 'L\'IA a déclaré le scénario impossible (il ne l\'est pas).' : 'L\'IA n\'a pas écrit le fichier attendu.' };
   if (!r.formatValide) return { ok: false, titre: 'Planning au mauvais format', detail: 'planning.json ne respecte pas le schéma : l\'appli ne pourrait pas l\'afficher.' };
+  if (r.statutSortie === 'impossible') {
+    return r.rapport.ok
+      ? { ok: false, titre: 'Déclaré « impossible »… à tort', detail: 'Le planning écrit est pourtant valide : l\'appli afficherait « tes règles se contredisent » au lieu du planning.' }
+      : { ok: false, titre: 'Déclaré « impossible »', detail: 'Le scénario a pourtant une solution.' };
+  }
   if (!r.rapport.ok) return { ok: false, titre: `${r.rapport.errors.length} règle${r.rapport.errors.length > 1 ? 's' : ''} non respectée${r.rapport.errors.length > 1 ? 's' : ''}`, detail: 'Le vérificateur officiel refuse ce planning.' };
+  if (r.statutSortie !== 'ok') return { ok: false, titre: 'Planning valide, réponse finale invalide', detail: 'Le message final ne respecte pas le format imposé.' };
   return { ok: true, titre: 'Planning valide', detail: `${r.rapport.checkedRules} règles vérifiées par le vérificateur officiel.` };
 }
 
@@ -278,6 +285,12 @@ function CarteExperience({ e, contraintes, surSupprimer }: { e: Experience; cont
       {e.statut === 'erreur' && <Alerte type="erreur">{e.erreur}</Alerte>}
       {v && <div className={`verdict ${v.ok ? 'ok' : 'ko'}`}><strong>{v.ok ? '✅' : '❌'} {v.titre}</strong><span>{v.detail}</span></div>}
 
+      {r?.resume && (
+        <blockquote className="reponse-ia">
+          <span className="tres-petit muet">Ce que l'IA a répondu ({r.statutSortie === 'impossible' ? 'statut « impossible »' : 'statut « ok »'}) :</span>
+          « {r.resume} »
+        </blockquote>
+      )}
       {r && (
         <ul className="indicateurs">
           <li className={r.skillLu ? 'oui' : 'non'}>📖 SKILL.md {r.skillLu ? 'lu' : 'jamais ouvert'}</li>

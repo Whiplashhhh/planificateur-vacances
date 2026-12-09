@@ -134,7 +134,7 @@ export function EnversDuDecor() {
             )}
             <div className="bloc-sans-lui">
               <h4>Et si on enlève tout le script ?</h4>
-              <p>L'IA ne peut plus se vérifier. Le SKILL.md lui interdit de conclure sans passage réussi : soit elle échoue, soit elle rend un planning non vérifié. Le serveur le revérifie de toute façon, trouve les erreurs et relance jusqu'à 3 fois. Résultat : plus lent, plus coûteux en quota, beaucoup plus d'échecs, mais <strong>jamais de planning faux affiché comme valide</strong>.</p>
+              <p>L'IA ne peut plus se vérifier. Le SKILL.md lui interdit de conclure sans passage réussi. <strong>Constaté dans le labo</strong> : elle écrit un planning pourtant correct, puis le déclare « impossible ». Sans skill ni outil, c'est pire : aucun planning, mais une réponse « c'est planifié ». Le serveur le revérifie de toute façon, trouve les erreurs et relance jusqu'à 3 fois. Résultat : plus lent, plus coûteux en quota, beaucoup plus d'échecs, mais <strong>jamais de planning faux affiché comme valide</strong>.</p>
               <h4>Pourquoi l'IA ne peut pas tricher avec</h4>
               <p>Le script est copié avec les droits 555 (lecture et exécution seulement), le vrai vérificateur est dans l'image du runner, en lecture seule. Et surtout, le serveur ne croit jamais l'IA sur parole : il relance son propre vérificateur sur le planning.json rendu.</p>
             </div>
