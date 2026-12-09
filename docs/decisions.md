@@ -94,3 +94,13 @@ Format court : contexte, décision, alternatives écartées. Les décisions sont
   - Vérifié avec Codex 0.174 (`codex debug prompt-input`, sans appel au modèle) : le nouvel en-tête est bien lu ; sans `description`, le skill disparaît de la liste.
   - Catalogue des contrôles du vérificateur (`@pv/verificateur/catalogue`, 36 codes) : un test garantit que chaque code émis par le code source y figure. L'onglet « Skill & retours » a une section « Outils de l'IA » qui l'affiche avec les commandes, les codes de sortie, un exemple de rapport et le code du script.
 - **Alternatives** : `skills-ref validate` (outil Python officiel) en CI, écarté pour ne pas ajouter Python à la chaîne ; le test TypeScript reprend ses règles.
+
+## ADR-015 — Labo : variantes jetables du skill (admin uniquement)
+
+- **Contexte** : pour une présentation, il faut pouvoir **montrer** ce que chaque partie du skill apporte (retirer la boucle de vérification, `formats.md`, l'en-tête…) sans rendre le skill principal modifiable (ADR-012), et sans refaire un planning complet.
+- **Décision** :
+  - Le protocole runner accepte un champ facultatif `varianteSkill` (fichier → contenu, ou `null` pour retirer). Liste blanche `NOM_VARIANTE` : seulement `SKILL.md` et `references/*.md`, **jamais** `scripts/`. La variante est appliquée à la **copie jetable** du dossier de travail ; l'image du runner et le dépôt ne changent pas.
+  - Seule l'API l'envoie, depuis `POST /api/labo/experiences`, **réservé à l'admin**. Chaque expérience passe par la même file et les mêmes quotas (journalisée dans `ai_calls`), sans corrections ni leçons, sans relance.
+  - Mini-scénario fixe de 4 jours (`apps/api/src/labo/scenario.ts`, 11 règles serrées mais satisfiables) : on teste directement la génération. Prompt **neutre** (il ne cite ni le skill, ni `formats.md`, ni `verify`) et `AGENTS.md` neutre : tout ce que Codex sait faire de plus vient du skill, y compris sa découverte par l'en-tête.
+  - L'appli analyse le flux de Codex (SKILL.md lu ? références lues ? `verify` lancé combien de fois ?) puis revérifie le planning avec le vérificateur officiel. Les résultats sont conservés (table `labo_experiences`) pour pouvoir les montrer sans relancer.
+- **Alternatives** : rendre le skill principal éditable (rejeté : ADR-012) ; démonstration hors ligne avec `codex debug prompt-input` (ne montre que la découverte du skill, pas son effet sur le planning).

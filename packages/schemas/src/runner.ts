@@ -26,6 +26,12 @@ export interface RequeteExecution {
   recuperer: string[];
   reprendreSession: string | null;
   timeoutMs: number;
+  /**
+   * Labo (admin uniquement) : variante TEMPORAIRE du skill pour une expérience. Fichier → contenu,
+   * ou null pour le retirer. Appliquée au dossier de travail jetable, jamais à l'image ni au dépôt.
+   * Quand elle est présente, AGENTS.md ne cite pas le skill : seul l'en-tête permet de le découvrir.
+   */
+  varianteSkill?: Record<string, string | null> | null;
 }
 
 export interface Usage {
@@ -61,3 +67,5 @@ export const NOMS_ENTREES = ['demande.json', 'contraintes.json', 'planning.json'
 /** Fichiers modifiables depuis l'appli : uniquement les corrections. */
 export const NOM_CORRECTION = /^corrections\/[a-z0-9][a-z0-9-]{0,60}\.md$/;
 export const NOM_LECON = /^[a-z0-9][a-z0-9-]{0,80}\.md$/;
+/** Fichiers qu'une variante de labo peut remplacer ou retirer (jamais scripts/). */
+export const NOM_VARIANTE = /^(SKILL\.md|references\/[a-z0-9][a-z0-9-]{0,60}\.md)$/;

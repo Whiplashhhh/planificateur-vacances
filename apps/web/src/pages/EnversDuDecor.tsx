@@ -74,6 +74,11 @@ export function EnversDuDecor() {
         ailleurs dans l'appli, rattrape les dégâts. Les extraits sont lus en direct dans le skill déployé.
       </p>
       {erreur && <Alerte type="erreur">{erreur}</Alerte>}
+      <Link to="/envers-du-decor/labo" className="carte bandeau-labo">
+        <span className="ico-labo" aria-hidden>🧪</span>
+        <span><strong>Le labo : la preuve en direct</strong><br /><span className="petit muet">Retire une partie du skill, lance l'IA sur un mini-scénario de 4 jours et compare avec le skill complet.</span></span>
+        <span aria-hidden>→</span>
+      </Link>
 
       <div className="envers-grille">
         <nav className="carte sommaire-envers" aria-label="Sommaire">

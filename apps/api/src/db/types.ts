@@ -150,6 +150,23 @@ export interface AiCallsTable {
   code_erreur: string | null;
 }
 
+export interface LaboExperiencesTable {
+  id: Generated<number>;
+  user_id: number;
+  libelle: string;
+  /** JSON : libellés des parties retirées ou modifiées. */
+  retraits: string;
+  effort: string;
+  statut: 'en_cours' | 'termine' | 'erreur';
+  /** JSON : EtapeLabo[] (commandes lancées par Codex, résultats de verify). */
+  etapes: string;
+  /** JSON : ResultatLabo. */
+  resultat: string | null;
+  erreur: string | null;
+  cree_le: string;
+  maj_le: string;
+}
+
 export interface SettingsTable {
   cle: string;
   valeur: string;
@@ -172,6 +189,7 @@ export interface DB {
   feedback_lessons: FeedbackLessonsTable;
   skill_versions: SkillVersionsTable;
   ai_calls: AiCallsTable;
+  labo_experiences: LaboExperiencesTable;
   settings: SettingsTable;
   cache: CacheTable;
 }

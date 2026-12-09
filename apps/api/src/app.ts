@@ -20,6 +20,8 @@ import routesPlans from './routes/plans.ts';
 import routesSkill from './routes/skill.ts';
 import routesAdmin from './routes/admin.ts';
 import routesDivers from './routes/divers.ts';
+import routesLabo from './routes/labo.ts';
+import { Labo } from './labo/labo.ts';
 
 export interface Services {
   config: Config;
@@ -27,6 +29,7 @@ export interface Services {
   calendrier: Calendrier;
   orchestrateur: Orchestrateur;
   skill: ServiceSkill;
+  labo: Labo;
   runnerUrl: string;
 }
 
@@ -58,11 +61,13 @@ export async function construireApp(config: Config, options: { executer?: Execut
   const skill = new ServiceSkill(db, config.SKILL_DIR);
   const orchestrateur = new Orchestrateur(db, config, options.executer ?? runner.executer, options.nettoyer ?? runner.nettoyer, skill, app.log);
   await orchestrateur.reprendreApresRedemarrage();
+  const labo = new Labo(db, orchestrateur);
+  await labo.apresRedemarrage();
   const calendrier = new Calendrier(db, {
     horsLigne: config.CALENDRIER_HORS_LIGNE,
     aujourdhui: config.AUJOURDHUI ? () => DateTime.fromISO(config.AUJOURDHUI!, { zone: 'Europe/Paris' }) : undefined,
   });
-  app.decorate('services', { config, db, calendrier, orchestrateur, skill, runnerUrl: config.RUNNER_URL });
+  app.decorate('services', { config, db, calendrier, orchestrateur, skill, labo, runnerUrl: config.RUNNER_URL });
   await creerAdminInitial(db, config, app.log);
 
   await app.register(cookie, { secret: config.SESSION_SECRET });
@@ -119,6 +124,7 @@ export async function construireApp(config: Config, options: { executer?: Execut
   await app.register(routesPlans);
   await app.register(routesSkill);
   await app.register(routesAdmin);
+  await app.register(routesLabo);
 
   // Front compilé (production) : fichiers statiques + repli sur index.html pour le routage côté client.
   const web = config.WEB_DIST;

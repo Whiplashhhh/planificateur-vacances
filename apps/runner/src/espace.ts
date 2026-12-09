@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { NOM_CORRECTION, NOM_LECON, NOMS_ENTREES, type RequeteExecution } from '@pv/schemas/runner';
+import { NOM_CORRECTION, NOM_LECON, NOM_VARIANTE, NOMS_ENTREES, type RequeteExecution } from '@pv/schemas/runner';
 
 export const SKILL_RELATIF = '.agents/skills/planificateur-vacances';
 const TAILLE_MAX = 2 * 1024 * 1024;
@@ -18,13 +18,14 @@ export function cheminEspace(jobsDir: string, espace: string): string {
 
 /** Vérifie la requête : noms de fichiers sur liste blanche, tailles bornées. */
 export function validerRequete(req: RequeteExecution): void {
-  const total = [...Object.values(req.corrections), ...Object.values(req.lecons), ...Object.values(req.entrees), req.prompt].reduce((s, c) => s + c.length, 0);
+  const total = [...Object.values(req.corrections), ...Object.values(req.lecons), ...Object.values(req.entrees), ...Object.values(req.varianteSkill ?? {}).map((c) => c ?? ''), req.prompt].reduce((s, c) => s + c.length, 0);
   if (total > 4 * TAILLE_MAX) throw new RequeteInvalide('Requête trop volumineuse');
   for (const f of Object.keys(req.corrections)) if (!NOM_CORRECTION.test(f)) throw new RequeteInvalide(`Fichier de correction refusé : ${f}`);
   for (const f of Object.keys(req.lecons)) if (!NOM_LECON.test(f)) throw new RequeteInvalide(`Leçon refusée : ${f}`);
   for (const f of [...Object.keys(req.entrees), ...req.recuperer]) {
     if (!(NOMS_ENTREES as readonly string[]).includes(f)) throw new RequeteInvalide(`Fichier refusé : ${f}`);
   }
+  for (const f of Object.keys(req.varianteSkill ?? {})) if (!NOM_VARIANTE.test(f)) throw new RequeteInvalide(`Fichier de variante refusé : ${f}`);
   if (!['questions', 'formalisation', 'generation', 'lecon', 'edition_skill'].includes(req.schemaSortie)) throw new RequeteInvalide('Schéma inconnu');
   if (!/^[a-z0-9._-]{1,60}$/i.test(req.modele) || !/^[a-z]{1,12}$/.test(req.effort)) throw new RequeteInvalide('Modèle invalide');
   if (req.reprendreSession && !/^[A-Za-z0-9-]{8,80}$/.test(req.reprendreSession)) throw new RequeteInvalide('Session invalide');
@@ -53,7 +54,18 @@ export function preparerEspace(dir: string, req: RequeteExecution, sourceSkill: 
     if (!Object.keys(req.corrections).length) writeFileSync(join(dir, SKILL_RELATIF, 'corrections', 'README.md'), '# Corrections\n\nAucune correction pour l\'instant.\n');
     for (const [f, contenu] of Object.entries(req.lecons)) writeFileSync(join(dir, 'lecons', f), contenu);
     if (!Object.keys(req.lecons).length) writeFileSync(join(dir, 'lecons', 'README.md'), '# Leçons\n\nAucune leçon pour l\'instant.\n');
-    writeFileSync(join(dir, 'AGENTS.md'), '# Dossier de travail du Planificateur de vacances\n\nUtilise le skill `planificateur-vacances` (.agents/skills/). Ne sors jamais de ce dossier.\n');
+    if (req.varianteSkill) {
+      // Labo : la variante remplace (ou retire) des fichiers de la copie jetable. Le skill de l'image ne change pas.
+      for (const [f, contenu] of Object.entries(req.varianteSkill)) {
+        const cible = join(dir, SKILL_RELATIF, f);
+        rmSync(cible, { force: true });
+        if (contenu !== null) writeFileSync(cible, contenu, { mode: 0o444 });
+      }
+      // AGENTS.md neutre : Codex ne trouve le skill que grâce à son en-tête, comme le prévoit la spécification.
+      writeFileSync(join(dir, 'AGENTS.md'), '# Dossier de travail\n\nNe sors jamais de ce dossier.\n');
+    } else {
+      writeFileSync(join(dir, 'AGENTS.md'), '# Dossier de travail du Planificateur de vacances\n\nUtilise le skill `planificateur-vacances` (.agents/skills/). Ne sors jamais de ce dossier.\n');
+    }
     // Codex découvre les skills d'un projet à partir de la racine Git.
     execFileSync('git', ['init', '-q'], { cwd: dir, env: { PATH: process.env.PATH ?? '/usr/bin:/bin' } });
   }

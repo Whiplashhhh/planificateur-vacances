@@ -69,7 +69,8 @@ test('parcours complet : invitation → planning vérifié → refus → nouvell
   await page.getByRole('button', { name: /Sport/ }).click();
   await page.getByRole('button', { name: /Pas avant 9h/ }).click();
   await page.getByRole('button', { name: /Pauses repas protégées/ }).click();
-  await expect(page.getByText('Brouillon enregistré ✓')).toBeVisible();
+  // Masqué sur mobile (barre d'actions compacte) : on vérifie seulement qu'il est là.
+  await expect(page.getByText('Brouillon enregistré ✓')).toBeAttached();
   await capture(page, '06-envies');
   await page.getByRole('button', { name: 'Continuer →' }).click();
 
@@ -94,6 +95,13 @@ test('parcours complet : invitation → planning vérifié → refus → nouvell
   await expect(page.getByText(/règles vérifiées/).first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.fc-event').first()).toBeVisible();
   await capture(page, '10-planning');
+
+  // Navigation semaine par semaine (Noël = 16 jours, donc 3 tranches de 7 jours).
+  await expect(page.getByRole('group', { name: 'Aller à une semaine' }).getByRole('button')).toHaveCount(3);
+  await page.getByRole('button', { name: /Semaine 2/ }).click();
+  await expect(page.getByRole('button', { name: /Semaine 2/ })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Une semaine en arrière' }).click();
+  await expect(page.getByRole('button', { name: /Semaine 1/ })).toHaveAttribute('aria-pressed', 'true');
 
   // Détail d'une activité
   await page.locator('.fc-event:not(.etiquette-ferie):not(.fc-bg-event)').first().click();
@@ -183,4 +191,17 @@ test('skill : outils visibles, page cachée accessible seulement par la commande
   await expect(page.getByRole('heading', { name: 'Boucle de vérification OBLIGATOIRE' })).toBeVisible();
   await expect(page.getByText('introuvable dans le skill déployé')).toHaveCount(0);
   await capture(page, '19-envers-du-decor');
+
+  // Le labo : retirer une partie du skill et lancer l'expérience (+ un témoin en parallèle).
+  await page.getByRole('link', { name: /Le labo/ }).click();
+  await expect(page.getByRole('heading', { name: 'Enlève un morceau du skill, regarde ce qui casse' })).toBeVisible();
+  await page.getByRole('button', { name: /Sans references\/formats\.md/ }).click();
+  await expect(page.getByRole('code').filter({ hasText: 'references/formats.md' })).toBeVisible();
+  await page.getByRole('button', { name: /Lancer les 2 expériences/ }).click();
+  // Les plus récentes d'abord : la variante, puis le témoin (la base est partagée entre les projets).
+  await expect(page.locator('.experience').nth(0).getByRole('heading', { name: 'Sans references/formats.md' })).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator('.experience').nth(1).getByRole('heading', { name: 'Témoin : skill complet' })).toBeVisible();
+  await expect(page.locator('.experience').nth(0).locator('.verdict')).toBeVisible({ timeout: 60_000 });
+  await expect(page.locator('.experience').nth(1).locator('.verdict')).toBeVisible({ timeout: 60_000 });
+  await capture(page, '20-labo');
 });

@@ -54,7 +54,7 @@ function messageQuota(e: QuotaDepasse): string {
     : `L'appli a atteint sa limite d'actions IA pour aujourd'hui. Ça repart à ${heure} (heure de Paris) — ton travail est sauvegardé.`;
 }
 
-interface Attente { userId: number; planId: string | null; demarrer: () => void }
+interface Attente { userId: number; planId: string | null; sansLimiteCompte?: boolean; demarrer: () => void }
 
 export class Orchestrateur {
   private abonnes = new Map<string, Set<(e: EvenementPlan) => void>>();
@@ -105,15 +105,15 @@ export class Orchestrateur {
     return i < 0 ? 0 : i + 1;
   }
 
-  private async acquerir(userId: number, planId: string | null): Promise<void> {
+  private async acquerir(userId: number, planId: string | null, sansLimiteCompte = false): Promise<void> {
     const r = await lireReglages(this.db, this.config);
-    const libre = () => this.actifsGlobal < r.maxSimultaneGlobal && (this.actifsParUser.get(userId) ?? 0) < r.maxSimultaneUtilisateur;
+    const libre = () => this.actifsGlobal < r.maxSimultaneGlobal && (sansLimiteCompte || (this.actifsParUser.get(userId) ?? 0) < r.maxSimultaneUtilisateur);
     if (libre() && !this.file.length) {
       this.prendre(userId);
       return;
     }
     await new Promise<void>((resolve) => {
-      this.file.push({ userId, planId, demarrer: resolve });
+      this.file.push({ userId, planId, sansLimiteCompte, demarrer: resolve });
       this.signalerFile();
       void this.debloquer();
     });
@@ -134,7 +134,7 @@ export class Orchestrateur {
     const r = await lireReglages(this.db, this.config);
     for (let i = 0; i < this.file.length; i++) {
       const a = this.file[i];
-      if (this.actifsGlobal < r.maxSimultaneGlobal && (this.actifsParUser.get(a.userId) ?? 0) < r.maxSimultaneUtilisateur) {
+      if (this.actifsGlobal < r.maxSimultaneGlobal && (a.sansLimiteCompte || (this.actifsParUser.get(a.userId) ?? 0) < r.maxSimultaneUtilisateur)) {
         this.file.splice(i, 1);
         this.prendre(a.userId);
         a.demarrer();
@@ -162,6 +162,8 @@ export class Orchestrateur {
     recuperer?: string[];
     reprendreSession?: string | null;
     lecons?: boolean;
+    /** Labo : variante jetable du skill, sans corrections ni leçons, effort imposé. */
+    labo?: { varianteSkill: Record<string, string | null>; effort: string; surEvenement: (e: Record<string, unknown>) => void };
   }): Promise<FinExecution> {
     const leger = ['questions', 'lecon', 'edition_skill'].includes(ctx.type);
     const modele = leger ? this.config.CODEX_MODEL_LEGER : this.config.CODEX_MODEL_PLANNING;
@@ -192,17 +194,19 @@ export class Orchestrateur {
       espace: ctx.espace,
       type: ctx.type,
       modele,
-      effort: leger ? this.config.CODEX_EFFORT_LEGER : this.config.CODEX_EFFORT_PLANNING,
+      effort: ctx.labo?.effort ?? (leger ? this.config.CODEX_EFFORT_LEGER : this.config.CODEX_EFFORT_PLANNING),
       prompt: ctx.prompt,
-      corrections: ctx.reprendreSession ? {} : await this.skill.correctionsActives(),
+      corrections: ctx.reprendreSession || ctx.labo ? {} : await this.skill.correctionsActives(),
       lecons: ctx.lecons && !ctx.reprendreSession ? await this.leconsActives(ctx.userId) : {},
       entrees: ctx.entrees,
       schemaSortie: ctx.schema,
       recuperer: ctx.recuperer ?? [],
       reprendreSession: ctx.reprendreSession ?? null,
       timeoutMs: ctx.type === 'generation' || ctx.type === 'relance' || ctx.type === 'formalisation' ? this.config.TIMEOUT_GENERATION_MS : this.config.TIMEOUT_LEGER_MS,
+      ...(ctx.labo ? { varianteSkill: ctx.labo.varianteSkill } : {}),
     };
     const fin = await this.executer(requete, (ev) => {
+      ctx.labo?.surEvenement(ev);
       const etape = traduireEvenement(ev, ctx.type);
       if (etape) this.progresser(ctx.planId, etape.message, etape.niveau);
     });
@@ -238,6 +242,27 @@ export class Orchestrateur {
   async leconsActives(userId: number): Promise<Record<string, string>> {
     const l = await this.db.selectFrom('feedback_lessons').select(['id', 'titre', 'markdown']).where('user_id', '=', userId).where('actif', '=', 1).orderBy('id').execute();
     return Object.fromEntries(l.map((x) => [nomFichierLecon(x.id, x.titre), x.markdown]));
+  }
+
+  /**
+   * Labo : une seule génération (sans relance ni revérification par l'appli) avec une variante du skill.
+   * Passe par la même file et les mêmes quotas ; la limite « 1 tâche par compte » ne s'applique pas,
+   * pour pouvoir comparer le skill complet et une variante en parallèle.
+   */
+  async experience(userId: number, o: {
+    espace: string; prompt: string; entrees: Record<string, string>; varianteSkill: Record<string, string | null>;
+    effort: string; surEvenement: (e: Record<string, unknown>) => void;
+  }): Promise<FinExecution> {
+    await this.acquerir(userId, null, true);
+    try {
+      return await this.appeler({
+        userId, planId: null, type: 'generation', espace: o.espace, schema: 'generation', prompt: o.prompt, entrees: o.entrees,
+        recuperer: ['planning.json'], labo: { varianteSkill: o.varianteSkill, effort: o.effort, surEvenement: o.surEvenement },
+      });
+    } finally {
+      this.liberer(userId);
+      void this.nettoyer(o.espace);
+    }
   }
 
   // ---------------------------------------------------------------- état des plans

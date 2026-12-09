@@ -173,4 +173,23 @@ export const migrations: Record<string, Migration> = {
         .execute();
     },
   },
+  '002_labo': {
+    async up(db: Kysely<unknown>) {
+      // Expériences du labo : le skill amputé ou modifié, lancé sur un mini-scénario (admin uniquement).
+      await db.schema
+        .createTable('labo_experiences')
+        .addColumn('id', 'integer', (c) => c.primaryKey().autoIncrement())
+        .addColumn('user_id', 'integer', (c) => c.notNull().references('users.id').onDelete('cascade'))
+        .addColumn('libelle', 'text', (c) => c.notNull())
+        .addColumn('retraits', 'text', (c) => c.notNull())
+        .addColumn('effort', 'text', (c) => c.notNull())
+        .addColumn('statut', 'text', (c) => c.notNull().check(sql`statut in ('en_cours','termine','erreur')`))
+        .addColumn('etapes', 'text', (c) => c.notNull().defaultTo('[]'))
+        .addColumn('resultat', 'text')
+        .addColumn('erreur', 'text')
+        .addColumn('cree_le', 'text', (c) => c.notNull())
+        .addColumn('maj_le', 'text', (c) => c.notNull())
+        .execute();
+    },
+  },
 };

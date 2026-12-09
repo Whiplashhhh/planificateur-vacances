@@ -17,6 +17,7 @@ import { Logo, Squelette } from './composants/ui.tsx';
 const PagePlan = lazy(() => import('./plan/PagePlan.tsx').then((m) => ({ default: m.PagePlan })));
 const SkillRetours = lazy(() => import('./pages/SkillRetours.tsx').then((m) => ({ default: m.SkillRetours })));
 const EnversDuDecor = lazy(() => import('./pages/EnversDuDecor.tsx').then((m) => ({ default: m.EnversDuDecor })));
+const Labo = lazy(() => import('./pages/Labo.tsx').then((m) => ({ default: m.Labo })));
 const Admin = lazy(() => import('./pages/Admin.tsx').then((m) => ({ default: m.Admin })));
 
 function Chargement() {
@@ -63,6 +64,7 @@ createRoot(document.getElementById('racine')!).render(
               <Route path="plans/:id" element={<Paresseux><PagePlan /></Paresseux>} />
               <Route path="skill" element={<Paresseux><SkillRetours /></Paresseux>} />
               <Route path="envers-du-decor" element={<Paresseux><EnversDuDecor /></Paresseux>} />
+              <Route path="envers-du-decor/labo" element={<Paresseux><Labo /></Paresseux>} />
               <Route path="admin" element={<Protege admin><Paresseux><Admin /></Paresseux></Protege>} />
               <Route path="*" element={<Introuvable />} />
             </Route>

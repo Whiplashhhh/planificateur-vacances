@@ -33,6 +33,12 @@ describe('validation des requêtes', () => {
     expect(() => validerRequete(req({ modele: 'gpt; rm -rf' }))).toThrow(RequeteInvalide);
     expect(() => validerRequete(req())).not.toThrow();
   });
+  it('variante de labo : seulement SKILL.md et references/*.md, jamais les scripts', () => {
+    expect(() => validerRequete(req({ varianteSkill: { 'SKILL.md': '# x', 'references/formats.md': null } }))).not.toThrow();
+    expect(() => validerRequete(req({ varianteSkill: { 'scripts/verify': 'exit 0' } }))).toThrow(/variante refusé/);
+    expect(() => validerRequete(req({ varianteSkill: { 'references/../scripts/verify': 'x' } }))).toThrow(RequeteInvalide);
+    expect(() => validerRequete(req({ varianteSkill: { '../AGENTS.md': 'x' } }))).toThrow(RequeteInvalide);
+  });
 });
 
 describe('dossier de travail', () => {
@@ -47,6 +53,20 @@ describe('dossier de travail', () => {
     expect(existsSync(join(dir, 'lecons/0001-soir.md'))).toBe(true);
     expect(existsSync(join(dir, 'demande.json'))).toBe(true);
     expect(existsSync(join(dir, '.git'))).toBe(true);
+  });
+  it('variante de labo : copie jetable modifiée, AGENTS.md neutre, source intacte', () => {
+    const base = mkdtempSync(join(tmpdir(), 'runner-'));
+    const source = join(base, 'skill');
+    cpSync(join(racine, 'skill/planificateur-vacances'), source, { recursive: true });
+    const avant = readFileSync(join(source, 'SKILL.md'), 'utf8');
+    const dir = join(base, 'labo');
+    preparerEspace(dir, req({ varianteSkill: { 'SKILL.md': '# Skill amputé', 'references/formats.md': null } }), source);
+    expect(readFileSync(join(dir, SKILL_RELATIF, 'SKILL.md'), 'utf8')).toBe('# Skill amputé');
+    expect(existsSync(join(dir, SKILL_RELATIF, 'references/formats.md'))).toBe(false);
+    expect(existsSync(join(dir, SKILL_RELATIF, 'references/regles.md'))).toBe(true);
+    expect(readFileSync(join(dir, 'AGENTS.md'), 'utf8')).not.toContain('planificateur-vacances');
+    expect(readFileSync(join(source, 'SKILL.md'), 'utf8')).toBe(avant);
+    rmSync(dir, { recursive: true });
   });
   it('le dossier reste supprimable même si le skill source est en lecture seule', () => {
     const base = mkdtempSync(join(tmpdir(), 'runner-'));

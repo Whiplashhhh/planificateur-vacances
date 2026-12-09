@@ -14,6 +14,8 @@ export interface Partie {
   /** Où le trouver : fichier et section. */
   ou: string;
   extrait: (s: Sources) => string | null;
+  /** Morceaux à retirer dans le labo, si l'extrait réunit plusieurs passages non contigus. */
+  morceaux?: (s: Sources) => (string | null)[];
   role: string;
   permet: string[];
   sansLui: string;
@@ -174,6 +176,7 @@ export const PARTIES: { groupe: string; intro: string; parties: Partie[] }[] = [
       {
         id: 'methode', titre: 'Génération : but et méthode de placement', ou: 'SKILL.md · Étape `generation` › Méthode de placement',
         extrait: (s) => [sansSousSections(section(s.corps, 'Étape `generation`')), section(s.corps, 'Méthode de placement')].filter(Boolean).join('\n\n') || null,
+        morceaux: (s) => [sansSousSections(section(s.corps, 'Étape `generation`')), section(s.corps, 'Méthode de placement')],
         role: 'L\'ordre de placement : événements fixes d\'abord, puis indisponibilités, échéances, volumes, loisirs, et de l\'air pour finir.',
         permet: ['De converger vite : placer les contraintes dures d\'abord évite de tout redéplacer ensuite.', 'Des volumes répartis sur toute la période plutôt que tassés au début ou à la fin.'],
         sansLui: 'Plus d\'allers-retours avec le vérificateur (donc plus lent et plus de tokens), et des plannings valides mais déséquilibrés : tout le travail la première semaine, des échéances tenues la veille au soir.',
@@ -202,6 +205,7 @@ export const PARTIES: { groupe: string; intro: string; parties: Partie[] }[] = [
       {
         id: 'final', titre: 'Message final et relance', ou: 'SKILL.md · Message final (génération) et Étape `relance`',
         extrait: (s) => [section(s.corps, 'Message final (génération)'), section(s.corps, 'Étape `relance`')].filter(Boolean).join('\n\n') || null,
+        morceaux: (s) => [section(s.corps, 'Message final (génération)'), section(s.corps, 'Étape `relance`')],
         role: 'Ce que l\'IA renvoie quand elle a fini (statut, résumé de l\'esprit du planning), et quoi faire quand le serveur la relance avec un rapport d\'erreurs.',
         permet: ['Le résumé affiché au-dessus du planning (« Révisions le matin, fêtes protégées »).', 'Une relance qui reprend la même session Codex (codex exec resume) : l\'IA garde le contexte et ne corrige que ce qui ne va pas.'],
         sansLui: 'Le format est quand même imposé par le schéma, mais les résumés deviennent vides ou techniques.',

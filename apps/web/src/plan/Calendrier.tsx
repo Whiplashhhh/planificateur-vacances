@@ -28,6 +28,33 @@ export function Calendrier({ planning, contraintes, joursFeries, editable, surSe
   const [vue, setVue] = useState(etroit ? 'listePeriode' : 'timeGridWeek');
 
   const fin = DateTime.fromISO(planning.period.end).plus({ days: 1 }).toISODate()!;
+  // Semaines des vacances (tranches de 7 jours depuis le premier jour), pour sauter directement de l'une à l'autre.
+  const semaines = useMemo(() => {
+    const out: { debut: string; libelle: string; detail: string }[] = [];
+    const d0 = DateTime.fromISO(planning.period.start);
+    const dFin = DateTime.fromISO(planning.period.end);
+    for (let d = d0, i = 1; d <= dFin; d = d.plus({ days: 7 }), i++) {
+      const f = DateTime.min(d.plus({ days: 6 }), dFin);
+      out.push({ debut: d.toISODate()!, libelle: `Semaine ${i}`, detail: `${d.toFormat('dd/MM')} → ${f.toFormat('dd/MM')}` });
+    }
+    return out;
+  }, [planning.period.start, planning.period.end]);
+  const [dateVue, setDateVue] = useState(planning.period.start);
+  const semaineCourante = semaines.reduce((acc, s, i) => (s.debut <= dateVue ? i : acc), 0);
+  const allerSemaine = (i: number) => {
+    const s = semaines[Math.max(0, Math.min(semaines.length - 1, i))];
+    const api = ref.current?.getApi();
+    if (!api || !s) return;
+    // La liste et le mois montrent déjà toute la période : on passe en vue semaine.
+    if (vue === 'listePeriode' || vue === 'dayGridMonth') setVue('timeGridWeek');
+    api.gotoDate(s.debut);
+  };
+  /** ±7 jours dans n'importe quelle vue (en vue jour : le même jour de la semaine d'après). */
+  const sauter = (jours: number) => {
+    const cible = DateTime.fromISO(dateVue).plus({ days: jours });
+    const borne = jours < 0 ? DateTime.max(cible, DateTime.fromISO(planning.period.start)) : DateTime.min(cible, DateTime.fromISO(planning.period.end));
+    ref.current?.getApi().gotoDate(borne.toISODate()!);
+  };
   const evenements = useMemo<EventInput[]>(() => {
     const out: EventInput[] = planning.events.map((e) => {
       const c = categorie(e.category);
@@ -63,17 +90,33 @@ export function Calendrier({ planning, contraintes, joursFeries, editable, surSe
     <div className="calendrier">
       <div className="rangee barre-calendrier" style={{ '--g': '8px' } as React.CSSProperties}>
         <div className="rangee" style={{ '--g': '4px' } as React.CSSProperties}>
-          <button type="button" className="btn btn-petit" onClick={() => ref.current?.getApi().prev()} aria-label="Période précédente">‹</button>
+          {semaines.length > 1 && (
+            <button type="button" className="btn btn-petit" onClick={() => sauter(-7)} disabled={dateVue <= planning.period.start} aria-label="Une semaine en arrière" title="Une semaine en arrière">«</button>
+          )}
+          <button type="button" className="btn btn-petit" onClick={() => ref.current?.getApi().prev()} aria-label={vue === 'timeGridDay' ? 'Jour précédent' : 'Période précédente'} title={vue === 'timeGridDay' ? 'Jour précédent' : 'Période précédente'}>‹</button>
           <button type="button" className="btn btn-petit" onClick={() => ref.current?.getApi().gotoDate(planning.period.start)}>Début</button>
-          <button type="button" className="btn btn-petit" onClick={() => ref.current?.getApi().next()} aria-label="Période suivante">›</button>
+          <button type="button" className="btn btn-petit" onClick={() => ref.current?.getApi().next()} aria-label={vue === 'timeGridDay' ? 'Jour suivant' : 'Période suivante'} title={vue === 'timeGridDay' ? 'Jour suivant' : 'Période suivante'}>›</button>
+          {semaines.length > 1 && (
+            <button type="button" className="btn btn-petit" onClick={() => sauter(7)} disabled={DateTime.fromISO(dateVue).plus({ days: 7 }).toISODate()! > planning.period.end} aria-label="Une semaine en avant" title="Une semaine en avant">»</button>
+          )}
         </div>
         <span className="espace" />
         <div className="segmente" role="group" aria-label="Vue du calendrier">
           {vues.map(([v, l]) => <button key={v} type="button" aria-pressed={vue === v} onClick={() => setVue(v)}>{l}</button>)}
         </div>
       </div>
+      {semaines.length > 1 && (
+        <div className="semaines" role="group" aria-label="Aller à une semaine">
+          {semaines.map((s, i) => (
+            <button key={s.debut} type="button" className="puce-semaine" aria-pressed={vue !== 'listePeriode' && vue !== 'dayGridMonth' && i === semaineCourante} onClick={() => allerSemaine(i)}>
+              <strong>{s.libelle}</strong> <span>{s.detail}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <FullCalendar
         ref={ref}
+        datesSet={(a) => setDateVue(DateTime.fromJSDate(a.start).setZone('Europe/Paris').toISODate()!)}
         plugins={[luxonPlugin, timeGridPlugin, dayGridPlugin, listPlugin, interactionPlugin]}
         locale={frLocale}
         timeZone="Europe/Paris"
