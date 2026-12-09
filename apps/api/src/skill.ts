@@ -8,6 +8,7 @@
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse as lireYaml } from 'yaml';
 import { NOM_CORRECTION } from '@pv/schemas/runner';
 import type { Base } from './db/index.ts';
 import { maintenant } from './db/index.ts';
@@ -20,6 +21,30 @@ export function lireSkillDepot(dir: string): Record<string, string> {
     for (const f of readdirSync(refs).filter((f) => f.endsWith('.md')).sort()) out[`references/${f}`] = readFileSync(join(refs, f), 'utf8');
   }
   return out;
+}
+
+/** Scripts (outils) du skill : scripts/* — affichés en lecture seule, jamais modifiables. */
+export function lireScriptsDepot(dir: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  const d = join(dir, 'scripts');
+  if (existsSync(d)) for (const f of readdirSync(d).sort()) out[`scripts/${f}`] = readFileSync(join(d, f), 'utf8');
+  return out;
+}
+
+export interface EnteteSkill {
+  name: string;
+  description: string;
+  license?: string;
+  compatibility?: string;
+  metadata?: Record<string, string>;
+  [cle: string]: unknown;
+}
+
+/** Sépare l'en-tête YAML (frontmatter) du corps d'un SKILL.md. */
+export function decouperSkill(source: string): { entete: EnteteSkill; corps: string } {
+  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?/.exec(source);
+  if (!m) throw new Error('SKILL.md sans en-tête YAML');
+  return { entete: lireYaml(m[1]) as EnteteSkill, corps: source.slice(m[0].length) };
 }
 
 /** Une correction est un petit fichier Markdown qui commence par un titre. */
@@ -36,9 +61,20 @@ export function slugCorrection(titre: string): string {
 
 export class ServiceSkill {
   private principal: Record<string, string>;
+  private scripts: Record<string, string>;
 
   constructor(private db: Base, dirDepot: string) {
     this.principal = lireSkillDepot(dirDepot);
+    this.scripts = lireScriptsDepot(dirDepot);
+  }
+
+  /** Outils (scripts) que l'IA peut exécuter, en lecture seule. */
+  scriptsPrincipaux(): Record<string, string> {
+    return this.scripts;
+  }
+
+  entete(): EnteteSkill {
+    return decouperSkill(this.principal['SKILL.md']).entete;
   }
 
   static estCorrection(fichier: string): boolean {

@@ -5,13 +5,15 @@ import { useToast } from '../composants/Toasts.tsx';
 import { Markdown } from '../composants/Markdown.tsx';
 import { Diff } from '../composants/Diff.tsx';
 import { Alerte, Bouton, Modale, Squelette, dateRelative } from '../composants/ui.tsx';
+import { DOC_OUTILS, FicheOutil, type Outil } from '../skill/FicheOutil.tsx';
+import { EnteteSkill, sansEntete, type Entete } from '../skill/EnteteSkill.tsx';
 
 interface FichierPrincipal { fichier: string; contenu: string }
 interface Correction { id: number; fichier: string; cree_le: string; resume: string; auteur: string | null }
 interface Version { id: number; fichier: string; cree_le: string; resume: string; active: number; auteur: string | null; contenu: string }
 interface Lecon { id: number; titre: string; markdown: string; actif: boolean; texte_origine: string; cree_le: string; planTitre: string | null }
 
-type Selection = { genre: 'principal'; fichier: string } | { genre: 'correction'; fichier: string } | { genre: 'nouvelle' } | { genre: 'lecon'; id: number };
+type Selection = { genre: 'principal'; fichier: string } | { genre: 'outil'; fichier: string } | { genre: 'correction'; fichier: string } | { genre: 'nouvelle' } | { genre: 'lecon'; id: number };
 
 const NOMS: Record<string, string> = {
   'SKILL.md': 'Méthode principale',
@@ -57,6 +59,8 @@ function Editeur({ initial, onAnnuler, onEnregistrer, avecTitre = false }: { ini
 export function SkillRetours() {
   const toast = useToast();
   const [principal, setPrincipal] = useState<FichierPrincipal[] | null>(null);
+  const [outils, setOutils] = useState<Outil[]>([]);
+  const [entete, setEntete] = useState<Entete | null>(null);
   const [corrections, setCorrections] = useState<Correction[]>([]);
   const [lecons, setLecons] = useState<Lecon[]>([]);
   const [sel, setSel] = useState<Selection>({ genre: 'principal', fichier: 'SKILL.md' });
@@ -69,8 +73,10 @@ export function SkillRetours() {
   const [aRetirer, setARetirer] = useState(false);
 
   const charger = useCallback(async () => {
-    const s = await get<{ principal: FichierPrincipal[]; corrections: Correction[] }>('/api/skill');
+    const s = await get<{ principal: FichierPrincipal[]; corrections: Correction[]; outils: Outil[]; entete: Entete }>('/api/skill');
     setPrincipal(s.principal);
+    setOutils(s.outils);
+    setEntete(s.entete);
     setCorrections(s.corrections);
     setLecons(await get<Lecon[]>('/api/lecons'));
   }, []);
@@ -115,6 +121,7 @@ export function SkillRetours() {
 
   const lecon = sel.genre === 'lecon' ? lecons.find((l) => l.id === sel.id) : undefined;
   const fichierPrincipal = sel.genre === 'principal' ? principal?.find((f) => f.fichier === sel.fichier) : undefined;
+  const outil = sel.genre === 'outil' ? outils.find((o) => o.fichier === sel.fichier) : undefined;
 
   const panneauIA = (fichier: string | null, actuel: string) => (
     <div className="pile" style={{ '--g': '12px' } as React.CSSProperties}>
@@ -142,7 +149,7 @@ export function SkillRetours() {
   return (
     <div className="conteneur page">
       <h1>Skill &amp; retours</h1>
-      <p className="muet" style={{ maxWidth: 760 }}>Ce que l'IA lit avant chaque planning : sa méthode (fixe), les <strong>corrections</strong> partagées par tout le monde, et <strong>tes leçons</strong> personnelles.</p>
+      <p className="muet" style={{ maxWidth: 760 }}>Ce que l'IA lit avant chaque planning : sa méthode (fixe), les <strong>outils</strong> qu'elle peut lancer, les <strong>corrections</strong> partagées par tout le monde, et <strong>tes leçons</strong> personnelles.</p>
       <div className="mise-en-page-skill">
         <nav className="carte liste-fichiers" aria-label="Fichiers">
           <h2 className="titre-liste">🔒 Méthode de l'IA</h2>
@@ -150,6 +157,12 @@ export function SkillRetours() {
           {principal?.map((f) => (
             <button key={f.fichier} type="button" aria-current={sel.genre === 'principal' && sel.fichier === f.fichier} onClick={() => setSel({ genre: 'principal', fichier: f.fichier })}>
               <span>{NOMS[f.fichier] ?? f.fichier}</span><span className="tres-petit muet">{f.fichier}</span>
+            </button>
+          ))}
+          <h2 className="titre-liste">🧰 Outils de l'IA</h2>
+          {outils.map((o) => (
+            <button key={o.fichier} type="button" aria-current={sel.genre === 'outil' && sel.fichier === o.fichier} onClick={() => setSel({ genre: 'outil', fichier: o.fichier })}>
+              <span>{DOC_OUTILS[o.fichier]?.titre ?? o.fichier}</span><span className="tres-petit muet">{o.fichier}</span>
             </button>
           ))}
           <h2 className="titre-liste">🛠️ Corrections partagées</h2>
@@ -179,9 +192,16 @@ export function SkillRetours() {
                 La méthode de l'IA ne se modifie que dans le dépôt Git, pour qu'on ne puisse pas détourner l'IA vers d'autres usages.
                 Pour changer un comportement, crée une <button type="button" className="lien-bouton" onClick={() => setSel({ genre: 'nouvelle' })}>correction</button>.
               </Alerte>
-              <Markdown source={fichierPrincipal.contenu} />
+              {fichierPrincipal.fichier === 'SKILL.md' && entete ? (
+                <>
+                  <EnteteSkill entete={entete} />
+                  <Markdown source={sansEntete(fichierPrincipal.contenu)} />
+                </>
+              ) : <Markdown source={fichierPrincipal.contenu} />}
             </>
           )}
+
+          {outil && <FicheOutil outil={outil} />}
 
           {sel.genre === 'nouvelle' && (
             <>

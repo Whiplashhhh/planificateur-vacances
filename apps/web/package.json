@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "vite build && node -e \"const fs=require('fs');const m=fs.readdirSync('dist/assets').filter(f=>f.endsWith('.js')&&fs.readFileSync('dist/assets/'+f,'utf8').includes('new Function('));if(m.length){console.error('CSP : eval détecté dans',m);process.exit(1)}\"",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src e2e"
+    "lint": "eslint src e2e",
+    "test": "vitest run src"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

@@ -5,6 +5,7 @@ import { Bouton, Logo, Modale, heureRemise } from './ui.tsx';
 import { messageErreur, post } from '../api.ts';
 import { useToast } from './Toasts.tsx';
 import { forceMotDePasse } from '../pages/Auth.tsx';
+import { useCommandeSecrete } from '../skill/commandeSecrete.ts';
 
 export function Layout() {
   const { moi, deconnecter, rafraichir } = useSession();
@@ -14,6 +15,7 @@ export function Layout() {
   const loc = useLocation();
   const u = moi?.utilisateur;
   const q = moi?.quota;
+  const appuiLogo = useCommandeSecrete();
 
   useEffect(() => {
     setMenu(false);
@@ -36,7 +38,7 @@ export function Layout() {
       <a href="#contenu" className="lien-evitement">Aller au contenu</a>
       <header className="entete">
         <div className="conteneur">
-          <Link to="/" className="logo"><Logo /><span>Planificateur de vacances</span></Link>
+          <Link to="/" className="logo" onClick={appuiLogo}><Logo /><span>Planificateur de vacances</span></Link>
           <nav className="nav" aria-label="Navigation principale">
             <NavLink to="/" end>Mes plannings</NavLink>
             <NavLink to="/skill">Skill &amp; retours</NavLink>

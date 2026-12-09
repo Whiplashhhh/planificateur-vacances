@@ -3,10 +3,11 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "V\u00e9rificateur d\u00e9terministe de plannings de vacances (module pur + CLI).",
+  "description": "Vérificateur déterministe de plannings de vacances (module pur + CLI).",
   "exports": {
     ".": "./src/index.ts",
-    "./decrire": "./src/decrire.ts"
+    "./decrire": "./src/decrire.ts",
+    "./catalogue": "./src/catalogue.ts"
   },
   "bin": {
     "verify": "./bin/verify.mjs"

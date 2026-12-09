@@ -17,7 +17,8 @@ export default async function routesSkill(app: FastifyInstance) {
     return {
       principal: Object.entries(skill.fichiersPrincipaux()).map(([fichier, contenu]) => ({ fichier, contenu })),
       corrections: await skill.listeCorrections(),
-      scripts: ['scripts/verify'],
+      entete: skill.entete(),
+      outils: Object.entries(skill.scriptsPrincipaux()).map(([fichier, contenu]) => ({ fichier, contenu })),
     };
   });
 

@@ -84,3 +84,13 @@ Format court : contexte, décision, alternatives écartées. Les décisions sont
   - le skill principal et le script `verify` viennent de l'image (lecture seule), pas de l'API.
 - **Risque résiduel accepté** : une commande lancée par le modèle peut lire ou abîmer `auth.json` (il doit rester inscriptible pour son rafraîchissement). Conséquence au pire : reconnecter Codex (procédure dans `docs/deploiement.md`). La revérification systématique par le backend empêche qu'un planning faux soit présenté comme valide.
 - **Alternatives** : `seccomp=unconfined` + `apparmor=unconfined` + `CAP_SYS_ADMIN`/`CAP_NET_ADMIN` (affaiblit l'hôte) ; gVisor/Kata (non installés, hors périmètre) ; mode `read-only` de Codex (empêche d'écrire `planning.json` et de lancer `verify`).
+
+## ADR-014 — Skill conforme à la spécification Agent Skills, outils documentés et visibles
+
+- **Contexte** : le skill doit suivre les bonnes pratiques d'[openskills](https://github.com/numman-ali/openskills), qui implémente la spécification [Agent Skills](https://agentskills.io/specification) (comme Codex et Claude Code). Les utilisateurs doivent aussi pouvoir voir les outils (scripts) que l'IA peut lancer, comme ils voient déjà le skill.
+- **Décision** :
+  - En-tête complété : `license`, `compatibility` (Codex, Node 20 pour `verify`), `metadata` (version, langue, dépôt) ; description enrichie de mots-clés (« quoi » et « quand »). Nouvelle section `## Outils` qui dit d'**exécuter** `scripts/verify` sans le lire, avec ses commandes, son rapport et ses codes de sortie ; références en liens relatifs à un seul niveau.
+  - Test `apps/api/test/skill-conformite.test.ts` : nom (format, longueur, = dossier), description (≤ 1 024 caractères), champs autorisés, corps < 500 lignes et ≈ 5 000 tokens, références existantes, scripts exécutables et documentés.
+  - Vérifié avec Codex 0.174 (`codex debug prompt-input`, sans appel au modèle) : le nouvel en-tête est bien lu ; sans `description`, le skill disparaît de la liste.
+  - Catalogue des contrôles du vérificateur (`@pv/verificateur/catalogue`, 36 codes) : un test garantit que chaque code émis par le code source y figure. L'onglet « Skill & retours » a une section « Outils de l'IA » qui l'affiche avec les commandes, les codes de sortie, un exemple de rapport et le code du script.
+- **Alternatives** : `skills-ref validate` (outil Python officiel) en CI, écarté pour ne pas ajouter Python à la chaîne ; le test TypeScript reprend ses règles.

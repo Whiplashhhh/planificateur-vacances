@@ -17,7 +17,8 @@ Tu choisis tes vacances (zone, période, ou tes propres dates), tu dis ce que tu
 - 🔁 **Boucle de vérification** : Codex vérifie lui-même avec `scripts/verify`, puis le serveur revérifie tout et relance l'IA jusqu'à 3 fois si besoin. Si c'est impossible, l'IA l'explique et propose des assouplissements en un clic.
 - 📅 **Vue agenda** semaine / jour / mois / liste, bilan des objectifs, glisser-déposer avec revérification immédiate, historique des versions.
 - 🧠 **Tes retours deviennent des leçons** : « Pas convaincu » → une leçon Markdown que l'IA relit à chaque fois.
-- 🛠️ **Skill & retours** : la méthode de l'IA (verrouillée), des corrections partagées modifiables à la main ou par l'IA (avec diff), tes leçons.
+- 🛠️ **Skill & retours** : la méthode de l'IA (verrouillée), ses **outils** (le vérificateur : commandes, codes de sortie, les 36 contrôles, son code), des corrections partagées modifiables à la main ou par l'IA (avec diff), tes leçons.
+- 📐 **Skill conforme à la spécification [Agent Skills](https://agentskills.io/specification)** (celle d'[openskills](https://github.com/numman-ali/openskills)) : en-tête `name`/`description`/`license`/`compatibility`/`metadata`, divulgation progressive, outils documentés ; un test le vérifie à chaque commit.
 - 📥 **Export `.ics`** (Google Agenda, Apple Calendrier, Outlook) : UID stables, fuseau Europe/Paris, changement d'heure géré.
 - 🔐 **Comptes sur invitation**, espace admin (invitations, comptes, journal des appels IA avec tokens, quotas), mode sombre, mobile, PWA installable.
 
@@ -52,7 +53,7 @@ pnpm dev        # → http://127.0.0.1:5173  (admin / Admin-Local-2026, Codex fa
 `pnpm dev` démarre le runner en mode **factice** (`CODEX_FAKE=1`) : des réponses réalistes, un planificateur glouton validé par le vrai vérificateur, et même les cas « impossible » ou « relance » (tape `#impossible` ou `#relance` dans tes envies).
 
 ```bash
-pnpm test       # 138 tests unitaires et d'API (vérificateur couvert à 99 %)
+pnpm test       # 169 tests unitaires et d'API (vérificateur couvert à 99 %)
 pnpm e2e        # parcours complet Playwright : invitation → planning → refus → nouvelle version → .ics
 pnpm captures   # captures bureau/mobile, clair/sombre
 ```

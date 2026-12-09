@@ -151,3 +151,36 @@ test('admin : journal des appels IA et quotas', async ({ page }) => {
   await expect(page.getByLabel('Actions IA par compte et par jour')).toHaveValue(/^\d+$/);
   await capture(page, '22-admin-quotas');
 });
+
+test('skill : outils visibles, page cachée accessible seulement par la commande', async ({ page }) => {
+  await connexion(page, ADMIN.identifiant, ADMIN.motDePasse);
+
+  // Les outils de l'IA sont visibles dans Skill & retours.
+  await page.goto('/skill');
+  await expect(page.getByRole('heading', { name: 'Méthode principale' })).toBeVisible();
+  await expect(page.getByText('compatibility', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: /Le vérificateur/ }).click();
+  await expect(page.getByRole('heading', { name: 'Le vérificateur' })).toBeVisible();
+  await expect(page.getByText('scripts/verify --planning planning.json --contraintes contraintes.json', { exact: true })).toBeVisible();
+  await expect(page.getByText('CHEVAUCHEMENT', { exact: true })).toBeVisible();
+  await capture(page, '18-outil-verify');
+
+  // Sans la commande, la page n'existe pas.
+  await page.goto('/envers-du-decor');
+  await expect(page.getByRole('heading', { name: 'Cette page s\'est perdue en vacances' })).toBeVisible();
+
+  // Avec la commande : le mot secret au clavier (fourni hors dépôt), sinon 7 appuis sur le logo.
+  await page.goto('/');
+  const mot = process.env.PV_MOT_SECRET;
+  if (mot) {
+    await page.locator('body').click({ position: { x: 5, y: 300 } });
+    await page.keyboard.type(mot, { delay: 30 });
+  } else {
+    for (let i = 0; i < 7; i++) await page.locator('header .logo').click();
+  }
+  await expect(page).toHaveURL(/envers-du-decor/);
+  await expect(page.getByRole('heading', { name: 'Le skill, pièce par pièce' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Boucle de vérification OBLIGATOIRE' })).toBeVisible();
+  await expect(page.getByText('introuvable dans le skill déployé')).toHaveCount(0);
+  await capture(page, '19-envers-du-decor');
+});
